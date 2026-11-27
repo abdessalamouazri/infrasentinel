@@ -1,0 +1,5 @@
+event_id,type,location_id,start,end,max_leak_m3h,severity
+E01,burst,P08,2026-03-12 03:30:00,2026-03-12 09:30:00,40,high
+E02,slow_leak,P17,2026-03-20 00:00:00,2026-04-10 00:00:00,15,medium
+E03,sensor_fault,S05,2026-03-25 10:00:00,2026-03-26 10:00:00,0,none
+E04,leak,P06,2026-04-18 06:00:00,2026-04-22 06:00:00,8,medium
