@@ -1,0 +1,5 @@
+incident_id,start,end,first_seen_by,alarms,max_suspicion,kind,sensors
+I01,2026-03-12 03:45:00,2026-03-12 09:15:00,fast,2,28.9,sudden leak,"S04,A01,S01,S02,S06,S03,S07,S09,F01"
+I02,2026-03-24 04:00:00,2026-04-09 23:45:00,night,70,25.0,slow leak,"S04,S09,S07,S06,S01,S03,S08,S02,F01,A04,S05"
+I03,2026-04-18 06:15:00,2026-04-22 05:45:00,fast,5,36.6,sudden leak,"A05,S01,S03,S06,S04,S09,F01,S07,S02,A01,S08"
+I04,2026-04-25 10:00:00,2026-04-25 10:45:00,fast,1,6.6,sudden leak,"S09,S07,S06,S04,S02"
