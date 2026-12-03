@@ -1,0 +1,5 @@
+incident_id,kind,start,main_pipe,leak_m3h,likelihood,consequence,risk,level,action
+I01,sudden leak,2026-03-12 03:45:00,P08,50.2,1.0,0.7,70.0,critical,send a team now (< 4 h)
+I03,sudden leak,2026-04-18 06:15:00,P06,5.2,1.0,0.41,41.0,high,repair within 48 h
+I02,slow leak,2026-03-24 04:00:00,P17,11.4,0.85,0.35,29.7,high,repair within 48 h
+I04,sudden leak,2026-04-25 10:00:00,P26,25.6,0.28,0.46,12.9,medium,inspect within 2 weeks
