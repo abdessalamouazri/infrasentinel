@@ -1,0 +1,4 @@
+sensor_id,status,task,type,location_id,lat,lon
+S05,was frozen,check and recalibrate the sensor,pressure,N11,33.57706075134545,-7.59907374601292
+S07,weak signal,check the antenna / move the sensor or the gateway,pressure,N15,33.57729086894525,-7.582987990905444
+A07,silent (dead?),replace the battery / check the sensor,acoustic,P24,33.57859507886543,-7.59123820641241
