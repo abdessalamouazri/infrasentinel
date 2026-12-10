@@ -68,4 +68,10 @@ def night_watch(clean, sensor_types, cfg: Settings):
     return pd.DataFrame(rows, columns=ALARM_COLUMNS), suspicion
 
 
-DETECTORS = {"fast": fast_watch, "night": night_watch}
+def ml_watch_wrapper(*args, **kwargs):
+    """Lazy import to keep the ML module optional and avoid a circular import."""
+    from infrasentinel.ml import ml_watch
+    return ml_watch(*args, **kwargs)
+
+
+DETECTORS = {"fast": fast_watch, "night": night_watch, "ml": ml_watch_wrapper}

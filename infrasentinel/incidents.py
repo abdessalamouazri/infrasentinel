@@ -1,7 +1,7 @@
 """Step 3: merge alarms that are close in time into incidents."""
 import pandas as pd
 
-KIND = {"fast": "sudden leak", "night": "slow leak"}
+KIND = {"fast": "sudden leak", "night": "slow leak", "ml": "ML anomaly"}
 
 
 def build_incidents(alarms: pd.DataFrame, merge_gap: pd.Timedelta) -> pd.DataFrame:
@@ -9,7 +9,7 @@ def build_incidents(alarms: pd.DataFrame, merge_gap: pd.Timedelta) -> pd.DataFra
     if alarms.empty:
         return pd.DataFrame(columns=columns)
 
-    incidents = []
+    incidents: list[dict] = []
     for alarm in alarms.sort_values("start").to_dict("records"):
         if incidents and alarm["start"] <= incidents[-1]["end"] + merge_gap:
             cur = incidents[-1]

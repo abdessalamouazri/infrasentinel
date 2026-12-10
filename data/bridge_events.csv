@@ -1,0 +1,4 @@
+event_id,type,component,start,end,kind
+B1,crack growth,span 2,2026-03-20 00:00,2026-04-30 23:30,damage
+B2,pier settlement,pier 2,2026-04-08 02:00,2026-04-30 23:30,damage
+B3,heavy truck,all spans,2026-03-17 14:00,2026-03-17 14:30,not damage

@@ -40,6 +40,14 @@ class Settings:
     night_level: float = 6.0
     merge_gap: pd.Timedelta = pd.Timedelta("24h")
 
+    # machine learning (Isolation Forest second opinion)
+    ml_level: float = 4.0          # z-like anomaly score threshold
+    ml_contamination: float = 0.005
+    ml_estimators: int = 200
+
+    # bridge (notebook 7)
+    bridge_train_end: pd.Timestamp = pd.Timestamp("2026-03-15")
+
     # localisation
     reach_m: float = 600
     heard: float = 5

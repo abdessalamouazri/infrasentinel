@@ -1,0 +1,14 @@
+{
+  "run_id": "92c4ac4ba7924d3999a12b2966e9b5a7",
+  "metrics": {
+    "leaks_detected": 3,
+    "leaks_total": 3,
+    "true_pipe_rank_1": 3,
+    "false_alarms": 1,
+    "ml_alarms": 26,
+    "train_score_mean": 0.4249752353137125,
+    "train_score_std": 0.03046627802512039,
+    "threshold": 0.5503652337254,
+    "normalised_threshold": 4.11569796311514
+  }
+}
