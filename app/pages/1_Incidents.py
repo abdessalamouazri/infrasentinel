@@ -1,8 +1,9 @@
 """One card per incident: why the agent raised it, where, and what to do."""
 import altair as alt
-import common
 import pandas as pd
 import streamlit as st
+
+from app import common
 
 r = common.page_setup("Incidents")
 if r.incidents.empty:
@@ -13,12 +14,16 @@ choice = st.selectbox("Incident", r.incidents["incident_id"],
                       format_func=lambda i: f"{i} · " + r.incidents.set_index("incident_id").loc[i, "kind"])
 inc = r.incidents.set_index("incident_id").loc[choice]
 
-a, b, c, d = st.columns(4)
+a, b, c, d, e = st.columns(5)
 a.metric("Level", f"{common.LEVEL_ICON[inc['level']]} {inc['level']}")
 b.metric("Risk", inc["risk"])
 c.metric("Likelihood", inc["likelihood"])
 d.metric("Consequence", inc["consequence"])
+ml_score = inc.get("ml_score")
+e.metric("ML score", f"{ml_score:.1f}" if pd.notna(ml_score) else "n/a")
 st.info(f"**Action:** {inc['action']} · leak ≈ {inc['leak_m3h']} m³/h · sensors: {inc['sensors']}")
+if pd.notna(ml_score):
+    st.caption("ML score is the Isolation Forest confirmation (z-like); it supports, but does not replace, the statistical alarm.")
 
 st.subheader("Where? Top 3 candidate pipes")
 cand = r.candidates[r.candidates["incident_id"] == choice][["rank", "pipe_id", "confidence_pct"]]

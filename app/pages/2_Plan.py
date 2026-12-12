@@ -1,10 +1,14 @@
 """Emergencies dispatched, and next week's plan for the teams."""
+from pathlib import Path
+
 import altair as alt
-import common
-import maps
 import streamlit as st
 
+from app import common, maps
+from infrasentinel.audit import AuditLog
+
 r = common.page_setup("Inspection plan")
+audit = AuditLog(Path("logs") / "audit.jsonl")
 
 st.subheader("Emergencies (critical and high)")
 if r.emergencies.empty:
@@ -12,6 +16,24 @@ if r.emergencies.empty:
 else:
     st.dataframe(r.emergencies[["source", "job", "level", "created", "team", "arrive", "deadline", "deadline_met"]],
                  hide_index=True, use_container_width=True)
+
+st.subheader("Human approval gate")
+st.caption("The agent proposes; a named person approves before any field dispatch. "
+           "The decision is written to the append-only local audit log.")
+with st.form("approve"):
+    reviewer = st.text_input("Reviewer", placeholder="name of the operator")
+    note = st.text_area("Note", placeholder="why this decision?")
+    approved = st.form_submit_button("Record approval")
+if approved:
+    try:
+        audit.record_run(r)
+        entry = audit.approve(reviewer, note)
+        st.success(f"Approved by {entry['reviewer']} — run {entry['run_id']} logged.")
+    except ValueError as exc:
+        st.error(str(exc))
+log = audit.read()
+if not log.empty:
+    st.dataframe(log.tail(5), hide_index=True, use_container_width=True)
 
 st.subheader(f"Week of {r.plan_start:%A %d %B %Y}")
 if r.plan.empty:

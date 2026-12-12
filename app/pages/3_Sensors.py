@@ -1,6 +1,7 @@
 """Health of the IoT sensors, and the raw data of one sensor."""
-import common
 import streamlit as st
+
+from app import common
 
 r = common.page_setup("Sensors")
 health = r.cleaned.health

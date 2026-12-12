@@ -18,7 +18,7 @@ def base_map(r):
         a, b = net.pos.loc[p["from_node"]], net.pos.loc[p["to_node"]]
         rgb = cmap(0.15 + 0.85 * p["preventive_risk"] / top)[:3]
         folium.PolyLine([[a["lat"], a["lon"]], [b["lat"], b["lon"]]], weight=3 + p["diameter_mm"] / 60,
-                        color="#%02x%02x%02x" % tuple(int(255 * c) for c in rgb),
+                        color=f"#{int(255 * rgb[0]):02x}{int(255 * rgb[1]):02x}{int(255 * rgb[2]):02x}",
                         tooltip=f"{pid} · {p['material']}, {p['age_years']} y · preventive risk {p['preventive_risk']}"
                         ).add_to(m)
     for pl in r.places.itertuples():
@@ -49,7 +49,7 @@ def add_routes(m, r, colors=("blue", "purple")):
     for (team, day), jobs in r.plan.groupby(["team", "date"]):
         stops = [depot, *jobs["node"], depot]
         path = [stops[0]]
-        for a, b in zip(stops, stops[1:]):
+        for a, b in zip(stops, stops[1:], strict=False):
             path += net.shortest_path(a, b)[0][1:]
         color = colors[sorted(r.plan["team"].unique()).index(team) % len(colors)]
         folium.PolyLine([[net.pos.loc[n, "lat"], net.pos.loc[n, "lon"]] for n in path], color=color, weight=5,

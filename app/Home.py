@@ -1,7 +1,7 @@
 """InfraSentinel dashboard — overview page.  Run:  streamlit run app/Home.py"""
-import common  # noqa: F401  (must come first: sets the page and the import path)
-import maps
 import streamlit as st
+
+from app import common, maps
 
 r = common.page_setup("Overview")
 inc, health = r.incidents, r.cleaned.health
