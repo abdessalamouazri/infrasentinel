@@ -1,0 +1,10 @@
+stages:
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+      - data
+      - models
+      - infrasentinel
+      - scripts/evaluate.py
+    outs:
+      - results

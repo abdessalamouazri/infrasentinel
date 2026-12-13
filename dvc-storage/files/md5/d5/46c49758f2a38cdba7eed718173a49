@@ -1,0 +1,5 @@
+job,kind,source,location_id,level,risk,created,deadline,hours
+bridge span 2: visual inspection within 2 weeks,bridge,BI1,span 2,medium,12.3,2026-03-24 00:00:00,2026-04-07 00:00:00,3.0
+bridge span 2: engineer inspection within 48 h,bridge,BI1,span 2,high,27.5,2026-03-28 08:00:00,2026-03-30 08:00:00,3.0
+bridge span 2: close to heavy trucks + engineer on site (< 4 h),bridge,BI1,span 2,critical,50.0,2026-04-05 08:00:00,2026-04-05 12:00:00,3.0
+bridge pier 2: close to heavy trucks + engineer on site (< 4 h),bridge,BI2,pier 2,critical,53.1,2026-04-08 03:30:00,2026-04-08 07:30:00,3.0

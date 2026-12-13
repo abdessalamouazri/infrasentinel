@@ -1,0 +1,4 @@
+event_id,type,true_pipe,detected,incident,delay,rank
+E01,burst,P08,True,I01,0 days 00:15:00,1
+E02,slow_leak,P17,True,I02,4 days 04:00:00,1
+E04,leak,P06,True,I03,0 days 00:15:00,1

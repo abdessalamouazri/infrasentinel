@@ -1,0 +1,4 @@
+source,risk,level,created,deadline,job,kind,location_id,hours,node,team,arrive,deadline_met
+I01,70.0,critical,2026-03-12 03:45:00,2026-03-12 07:45:00,repair P08,repair,P08,4.0,N04,on-call,2026-03-12 04:20:00,True
+I03,41.0,high,2026-04-18 06:15:00,2026-04-20 06:15:00,repair P06,repair,P06,4.0,N03,on-call (escalated),2026-04-18 06:48:00,True
+I02,29.7,high,2026-03-24 04:00:00,2026-03-26 04:00:00,repair P17,repair,P17,4.0,N09,day team,2026-03-24 08:06:00,True

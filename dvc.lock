@@ -1,0 +1,30 @@
+schema: '2.0'
+stages:
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+    - path: data
+      hash: md5
+      md5: f3d6f22697fb28123431b8547626672c.dir
+      size: 8330637
+      nfiles: 23
+    - path: infrasentinel
+      hash: md5
+      md5: 38101b894e809b3d08b8bb224dc7b2ec.dir
+      size: 167731
+      nfiles: 34
+    - path: models
+      hash: md5
+      md5: 177a764a69b70ea06e7d913a22b00945.dir
+      size: 581716
+      nfiles: 3
+    - path: scripts/evaluate.py
+      hash: md5
+      md5: 08f72214ad9cffa720d617919771648f
+      size: 2423
+    outs:
+    - path: results
+      hash: md5
+      md5: 6e40efcc86ae04214980c5712b39746e.dir
+      size: 6033
+      nfiles: 7

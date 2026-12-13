@@ -1,0 +1,3 @@
+incident_id,component,first_alarm,sensors,types,x_m
+BI1,span 2,2026-03-24 00:00:00,"CR1, ACC1, SG2","crack, frequency, strain",46.5
+BI2,pier 2,2026-04-08 03:30:00,"CR2, TL2, SG5","crack, strain, tilt",60.0

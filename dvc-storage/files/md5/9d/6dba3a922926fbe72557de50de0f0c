@@ -1,0 +1,69 @@
+{
+  "l2_statistical": {
+    "leaks_total": 3,
+    "leaks_detected": 3,
+    "true_pipe_rank_1": 3,
+    "false_alarms": 1,
+    "incidents": 4,
+    "critical_incidents": 1,
+    "emergencies": 3,
+    "plan_jobs": 15,
+    "ml_alarms": 0,
+    "bridge": {}
+  },
+  "l3_ml_confirmation": {
+    "leaks_total": 3,
+    "leaks_detected": 3,
+    "true_pipe_rank_1": 3,
+    "false_alarms": 1,
+    "incidents": 4,
+    "critical_incidents": 1,
+    "emergencies": 3,
+    "plan_jobs": 15,
+    "ml_alarms": 26,
+    "bridge": {
+      "damage_events": 2,
+      "damage_detected": 2,
+      "incidents": 2,
+      "jobs": 4,
+      "non_damage_ignored": 1
+    }
+  },
+  "grading": [
+    {
+      "event_id": "E01",
+      "type": "burst",
+      "true_pipe": "P08",
+      "detected": true,
+      "incident": "I01",
+      "delay": "0 days 00:15:00",
+      "rank": 1
+    },
+    {
+      "event_id": "E02",
+      "type": "slow_leak",
+      "true_pipe": "P17",
+      "detected": true,
+      "incident": "I02",
+      "delay": "4 days 04:00:00",
+      "rank": 1
+    },
+    {
+      "event_id": "E04",
+      "type": "leak",
+      "true_pipe": "P06",
+      "detected": true,
+      "incident": "I03",
+      "delay": "0 days 00:15:00",
+      "rank": 1
+    }
+  ],
+  "false_alarms": [
+    {
+      "incident_id": "I04",
+      "main_pipe": "P26",
+      "risk": 12.9,
+      "level": "medium"
+    }
+  ]
+}

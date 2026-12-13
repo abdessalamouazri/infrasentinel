@@ -14,3 +14,19 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+/data
+/results
+
+# Test / coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Experiment tracking and runtime logs
+mlruns/
+logs/*.jsonl
+
+# Packaging
+*.egg-info/
+build/
+dist/

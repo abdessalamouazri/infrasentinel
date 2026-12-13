@@ -1,0 +1,6 @@
+outs:
+- md5: f3d6f22697fb28123431b8547626672c.dir
+  size: 8330637
+  nfiles: 23
+  hash: md5
+  path: data
