@@ -1,0 +1,10 @@
+.git
+.dvc/cache
+dvc-storage
+mlruns
+logs/*.jsonl
+.coverage
+.pytest_cache
+__pycache__
+*.pyc
+docs/soutenance/*.pdf

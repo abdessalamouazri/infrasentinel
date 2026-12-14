@@ -14,7 +14,7 @@ def access_node(net: Network, location_id: str, depot: str) -> str:
     if location_id in net.pipe.index:
         p = net.pipe.loc[location_id]
         dist = net.distances_from(depot)
-        return min([p["from_node"], p["to_node"]], key=dist.get)
+        return min([p["from_node"], p["to_node"]], key=lambda node: dist[node])
     return location_id
 
 

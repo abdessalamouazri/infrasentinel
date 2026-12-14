@@ -54,7 +54,7 @@ class Scheduler:
 
     def driven_m(self, nodes: list[str]) -> float:
         stops = [self.cfg.depot, *nodes, self.cfg.depot]
-        return sum(self.travel_min(a, b) * self.cfg.speed_m_per_min for a, b in zip(stops, stops[1:]))
+        return sum(self.travel_min(a, b) * self.cfg.speed_m_per_min for a, b in zip(stops, stops[1:], strict=False))
 
     def _reorder(self, day: pd.DataFrame) -> pd.DataFrame:
         """Inside one day, visit the closest job next (nearest neighbour), then set the times."""

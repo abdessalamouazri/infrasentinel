@@ -26,9 +26,9 @@ def _exposure(lat, lon, net: Network, places: pd.DataFrame, cfg: Settings) -> tu
     scores = {pl.name: pl.weight * np.exp(-net.metres(lat, lon, pl.lat, pl.lon) / cfg.impact_range_m)
               for pl in places.itertuples()}
     road = [tuple(net.pos.loc[n]) for n in cfg.main_road]
-    d_road = min(net.distance_to_segment(lat, lon, a, b) for a, b in zip(road, road[1:]))
+    d_road = min(net.distance_to_segment(lat, lon, a, b) for a, b in zip(road, road[1:], strict=False))
     scores["Main road"] = cfg.road_weight * np.exp(-d_road / cfg.impact_range_m)
-    worst = max(scores, key=scores.get)
+    worst = max(scores, key=lambda name: scores[name])
     return round(float(scores[worst]), 3), worst
 
 
@@ -67,7 +67,7 @@ def incident_risk(incidents, candidates, pipes_risk, clean, cfg: Settings) -> pd
     df = incidents.copy()
     df["main_pipe"] = df["incident_id"].map(top1["pipe_id"])
     df["leak_m3h"] = [round(float(extra.loc[max(s, e - pd.Timedelta("24h")):e].mean()), 1)
-                      for s, e in zip(df["start"], df["end"])]
+                      for s, e in zip(df["start"], df["end"], strict=False)]
     strength = (df["max_suspicion"] / 20).clip(upper=1).round(2)
     certainty = (df["incident_id"].map(top1["confidence_pct"]) / 100).round(2)
     df["likelihood"] = (0.5 * strength + 0.5 * certainty).round(2)
