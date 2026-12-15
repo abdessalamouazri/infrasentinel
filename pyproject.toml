@@ -10,6 +10,8 @@ testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = [
     "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning",
+    "ignore:Setting the shape on a NumPy array has been deprecated:DeprecationWarning",
+    "ignore:invalid value encountered in divide:RuntimeWarning",
 ]
 
 [tool.coverage.run]

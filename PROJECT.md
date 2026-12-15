@@ -341,7 +341,7 @@ flowchart LR
 
 ---
 
-## 8. Results (version 1, simulated March–April 2026)
+## 8. Results (simulated March–April 2026)
 
 ### Water network
 
@@ -366,6 +366,13 @@ flowchart LR
 ### Planning (week of 4 May 2026)
 
 15 jobs (3 surveys, 9 preventive checks, 3 sensor repairs) for 2 teams in 2.5 days · all deadlines met · nearest-neighbour order cut driving from 24.0 km to 21.7 km.
+
+### ML confirmation (v2)
+
+26 Isolation Forest alarms, all within 2 h of a statistical alarm; no ML-only incident.
+L2 (statistical only) and L3 (statistical + ML) detect the same 3 leaks and keep the same
+1 false alarm — the ML layer adds a multivariate confidence score, not recall. This is
+reported as a deliberate, explainable design choice, not as a performance gain.
 
 ---
 
