@@ -59,11 +59,12 @@ flowchart LR
     S["📡 Sensors<br/>flow · pressure · acoustic<br/>strain · crack · tilt · vibration"] --> G["LoRaWAN<br/>gateway"]
     G --> I["1. Collect<br/>raw messages"]
     I --> C["2. Clean<br/>duplicates · limits<br/>gaps · frozen sensors"]
-    C --> D["3. Detect<br/>normal value → z-score<br/>fast watch + slow watch"]
+    C --> D["3. Detect<br/>z-score: fast + night<br/>Isolation Forest confirms"]
     D --> L["4. Localise<br/>fingerprints on the graph<br/>+ acoustic evidence"]
     L --> R["5. Evaluate risk<br/>likelihood × consequence<br/>+ GIS layer"]
     R --> P["6. Plan<br/>jobs · deadlines · teams<br/>shortest routes"]
-    P --> T["👷 Field teams"]
+    P --> A["7. Approve<br/>named human + audit log"]
+    A --> T["👷 Field teams"]
     T -. "repair reports<br/>(future labels)" .-> D
     C -. "sensor health" .-> P
 ```
@@ -72,17 +73,18 @@ flowchart LR
 |---|---|---|---|
 | Collect | What did the sensors send? | LoRaWAN-style messages (value, battery, signal) | `infra_monitoring.ipynb` |
 | Clean | Can we trust it? | duplicates, physical limits, 15-min grid, interpolation, frozen-sensor check | `02_data_cleaning.ipynb` |
-| Detect | Is something wrong, since when? | median baseline + z-score; fast watch & night watch | `03_anomaly_detection.ipynb` |
+| Detect | Is something wrong, since when? | median baseline + z-score; fast watch & night watch; Isolation Forest confirmation | `03_anomaly_detection.ipynb`, `scripts/train_ml.py` |
 | Localise | Where? | expected vs observed fingerprints (correlation), acoustic bonus, softmax | `04_localisation.ipynb` |
 | Risk | How dangerous? | likelihood × consequence, GIS exposure (hospital, schools, road) | `05_risk.ipynb` |
 | Plan | Who goes, when? | deadlines from risk level, EDF scheduling, Dijkstra routes | `06_inspection_planning.ipynb` |
-| Bridge | Cracks & deformations | temperature regression + same loop | `07_bridge_cracks.ipynb` |
+| Bridge | Cracks & deformations | temperature regression + same loop, component incidents | `07_bridge_cracks.ipynb` |
+| Approve | Who allows dispatch? | named reviewer + append-only JSONL audit log | `infrasentinel/audit.py` |
 
 ---
 
 ## 4. Architecture
 
-### Version 1 (MVP — what exists)
+### Version 2 (current)
 
 ```mermaid
 flowchart TB
@@ -367,16 +369,21 @@ flowchart LR
 
 ---
 
-## 9. Why statistics now, and ML / DL later
+## 9. Statistics first, then a confirmation ML layer
 
-| | Statistics (v1) | Machine learning (v2) | Deep learning (v3) |
+| | Statistics (v1, kept) | Isolation Forest (v2, added) | Deep learning (v3, later) |
 |---|---|---|---|
-| Who writes the rule | us | the model, from features we choose | the model, rules **and** features |
-| Data needed | days | months + some labels | years / thousands of labels |
-| Explainable | ✅ fully | 🟡 partly (SHAP) | ❌ hard |
-| Our use | baseline, z-score, regression, graph | gradient boosting forecast of "normal", Isolation Forest on all sensors | CNN on acoustic spectrograms, drone crack images, GNN on the network |
+| Who writes the rule | us | the model, from 62 features we choose | the model, rules **and** features |
+| Data needed | days | the normal period only (unsupervised) | years / thousands of labels |
+| Explainable | ✅ fully | 🟡 partly: score + top sensors | ❌ hard |
+| Our use | baseline, z-score, regression, graph | multivariate confirmation of statistical alarms | CNN on acoustic spectrograms, drone images, GNN |
 
-We have **no labelled failure history** and decisions must be **justified** → statistics first. Every repair report becomes a label, so the data for ML builds up while version 1 runs.
+We have **no labelled failure history** and decisions must be **justified** → statistical
+detectors remain the source of incidents. The Isolation Forest is deliberately a
+**confirmation layer**: its alarms are kept only within 2 h of a statistical alarm, and it
+adds a `ml_score` without changing incident boundaries. This gives a multivariate second
+opinion while keeping the audit trail explainable. Every repair report becomes a label, so
+the data for a stronger model builds up while the MVP runs.
 
 ---
 
@@ -386,57 +393,84 @@ We have **no labelled failure history** and decisions must be **justified** → 
 timeline
     title From school project to pilot
     Version 1 — MVP (done) : Simulated water network + bridge : Clean · detect · localise · risk · plan : HTML maps, 7 notebooks
-    Version 2 — Real data : BattLeDIM (water) and Z24 (bridge) public datasets : Proper train / validation / test by time : ML baseline (gradient boosting, Isolation Forest) : EPANET hydraulic model for fingerprints
+    Version 2 — Deployment-ready MVP (current) : Isolation Forest + MLflow : DVC data & evaluation : Audit log + approval gate : Docker + CI : 45 tests
     Version 3 — Pilot : Real LoRaWAN sensors (ChirpStack) : TimescaleDB + PostGIS : Live dashboard + SMS alerts : OR-Tools routing on OpenStreetMap roads
     Version 4 — Scale : More infrastructures (gas, tunnels) : DL on acoustic spectrograms and drone images : LLM-written inspection reports (human-checked)
 ```
 
-| MVP (kept) | Postponed |
+| Current (v2) | Postponed |
 |---|---|
 | simulation of water network + bridge | real-time LoRaWAN data |
-| cleaning + sensor health | ML / DL models |
-| fast + slow detection | EPANET hydraulic twin |
+| cleaning + sensor health | deep learning models |
+| fast + slow detection + Isolation Forest | EPANET hydraulic twin |
 | top-3 localisation | real road network (osmnx) |
 | risk with GIS layer | optimal routing (OR-Tools) |
 | 2-team inspection plan | live dashboard, SMS alerts |
-| HTML maps, grading vs answer key | LLM reports, drone imagery |
+| bridge incidents + jobs | LLM reports, drone imagery |
+| audit log + human approval | SSO / RBAC |
+| DVC + MLflow + Docker + CI | cloud deployment |
 
 ---
 
 ## 11. Known limits (honest list)
 
 - **Simulated data.** The 600 m fingerprint rule matches the simulator; a real network needs a hydraulic model (EPANET).
-- **Thresholds were tuned on the whole period** in v1 → v2 uses a time split: train 1–10 Mar, validation 11–31 Mar, test April + a new simulation.
+- **Time split:** the statistical baseline is evaluated on the whole simulated period; the ML model trains only before `2026-03-15` and is then evaluated on the rest. A stricter tri-partition is the next step.
 - **Weights are choices**, not physics (risk weights, 200 m exposure range) — to be agreed with the utility.
-- **Bridge:** perfect linear temperature effect, no thermal lag, 2 weeks of training only.
+- **Bridge:** linear temperature effect, no thermal lag, 2 months of simulated data only.
 - **Planning:** greedy + nearest neighbour, not optimal; straight grid streets.
+- **ML:** unsupervised and confirmation-only; 26 alarms on this dataset, no recall gain over
+  the statistical detectors. It is a confidence layer, not a replacement.
+- **DVC remote:** local `dvc-storage/` committed for offline demo, not a production object store.
+- **Audit:** local JSONL; no tamper-evident signature, no SIEM integration yet.
 
 ---
 
 ## 12. Repository map & how to run
 
 ```
-infra-monitoring/
-├── infra_monitoring.ipynb        1. network, sensors, simulated readings
-├── 02_data_cleaning.ipynb        2. cleaning + sensor health
-├── 03_anomaly_detection.ipynb    3. baseline, z-score, alarms → incidents
-├── 04_localisation.ipynb         4. fingerprints → candidate pipes
-├── 05_risk.ipynb                 5. risk, preventive risk, maintenance
-├── 06_inspection_planning.ipynb  6. emergencies, weekly plan, routes
-├── 07_bridge_cracks.ipynb        7. bridge: cracks & deformations
-├── PROJECT.md                    this file
-└── data/                         CSV tables + HTML maps (created by the notebooks)
-    ├── sensors_map.html  leak_map.html  risk_map.html
-    └── inspection_map.html  bridge_map.html
+infrasentinel/
+├── infrasentinel/                agent package: clean, detect, ml, localise, risk, plan, bridge, audit
+├── app/                          Streamlit: overview, incidents, plan/approval, sensors, bridge, model
+├── tests/                        39 pytest tests (unit, integration, dashboard, audit, ML)
+├── scripts/                      bridge data, ML training, evaluation
+├── models/                       Isolation Forest artifact + MODEL.json + LAST_RUN.json
+├── results/                      evaluation outputs (DVC)
+├── data/                         simulated CSV data (DVC)
+├── docs/                         French model card, weekly sheets, defence material
+├── infra_monitoring.ipynb … 07_bridge_cracks.ipynb
+├── dvc.yaml / dvc.lock / data.dvc
+├── Dockerfile / Makefile / .github/workflows/ci.yml
+└── PROJECT.md                    this file
 ```
 
 ```bash
 # once
 python -m venv .venv
-.venv\Scripts\Activate.ps1          # Windows PowerShell
-pip install pandas scikit-learn matplotlib networkx folium notebook
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+dvc pull
+
+pytest
+python -m infrasentinel
+streamlit run app/Home.py
+```
 
 # then open each notebook in order and run: Kernel → Restart & Run All
-```
+
+---
+
+## 13. What was added for the 3-week delivery
+
+| Need | Implementation |
+|---|---|
+| Required ML | `infrasentinel/ml.py`: 62 features, Isolation Forest, normalized threshold, joblib artifact |
+| ML lifecycle | `scripts/train_ml.py`: train only before 2026-03-15, metrics, MLflow run + model registry |
+| Data versioning | DVC: `data.dvc`, `dvc.yaml` evaluation stage, local remote `dvc-storage/` |
+| Reproducible evaluation | `scripts/evaluate.py` → `results/evaluation.json` + CSV tables |
+| Bridge end-to-end | `infrasentinel/bridge.py` + `app/pages/4_Bridge.py`; crack/settlement/truck scenarios |
+| Guardrails | `infrasentinel/audit.py`, `--approve --reviewer`, dry run by default, DataError messages |
+| App robustness | missing data handled with actionable messages; new model page; `ml_score` on incidents |
+| Delivery | Dockerfile, CI, pinned requirements, ruff/mypy, 45 tests, README + French docs |
 
 Each notebook ends with a **Q&A section** ("why this and not that?") for the oral defence. Maps are saved as HTML — open them in a browser.
