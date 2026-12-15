@@ -8,7 +8,7 @@
 
 ## Travaux réalisés
 - Détecteur `fast` : z-score sur le créneau 15 min, confirmation sur 2 relevés.
-- Détecteur `night` : moyenne journalière, bruit de nuit réduit, confirmation sur 2 jours.
+- Détecteur `night` : moyenne journalière sur la fenêtre 02:00–04:00, bruit de nuit réduit.
 - Fusion des alarmes proches en incidents (`merge_gap = 24 h`).
 - Localisation : corrélation entre signature attendue et observée, bonus acoustique, softmax top-3.
 - Risque : probabilité, conséquence, exposition GIS (hôpital, écoles, route), niveau et action.
