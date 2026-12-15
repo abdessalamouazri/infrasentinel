@@ -7,7 +7,7 @@
 - Planifier les équipes avec délais, EDF et plus courts chemins.
 
 ## Travaux réalisés
-- Détecteur `fast` : z-score sur 1 h, confirmation sur 4 pas.
+- Détecteur `fast` : z-score sur le créneau 15 min, confirmation sur 2 relevés.
 - Détecteur `night` : moyenne journalière, bruit de nuit réduit, confirmation sur 2 jours.
 - Fusion des alarmes proches en incidents (`merge_gap = 24 h`).
 - Localisation : corrélation entre signature attendue et observée, bonus acoustique, softmax top-3.

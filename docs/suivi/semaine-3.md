@@ -8,7 +8,7 @@
 - Livrer Docker, CI, tests, documentation française et support de soutenance.
 
 ## Travaux réalisés
-- Isolation Forest : 62 features multivariées, entraînement avant le 15 mars, seuil normalisé.
+- Isolation Forest : 62 features multivariées, entraînement avant le 11 mars, seuil normalisé.
 - Couche de confirmation : alarmes ML conservées seulement à ±2 h d'une alarme statistique ;
   les incidents restent construits sur le statistique ; `ml_score` ajouté aux incidents.
 - `scripts/train_ml.py` : MLflow (run, paramètres, métriques, modèle enregistré).

@@ -52,7 +52,7 @@ l'agent savait à une date donnée, sans tricher avec le futur.
 
 ### 4.1 Détection statistique
 Pour chaque capteur, on apprend une valeur normale (médiane) et un écart-type robuste.
-Le z-score mesure l'écart. Le détecteur **fast** exige 4 pas consécutifs au-dessus du
+Le z-score mesure l'écart. Le détecteur **fast** exige 2 relevés consécutifs au-dessus du
 seuil ; le détecteur **night** compare les moyennes journalières en tenant compte du bruit
 de nuit. Les alarmes proches sont fusionnées en incidents (fenêtre 24 h).
 
@@ -71,7 +71,7 @@ les autres jobs sont ordonnancés par EDF avec des routes Dijkstra et des horair
 ### 4.4 Machine learning
 L'Isolation Forest apprend la forme de fenêtres normales de 15 minutes sur **62 features** :
 z-scores des capteurs, moyennes 1 h/6 h, maximum absolu et nombre de capteurs manquants.
-Il est entraîné uniquement avant le **15 mars 2026** (période normale), avec 200 arbres et
+Il est entraîné uniquement avant le **11 mars 2026** (période normale), avec 200 arbres et
 une contamination de 0,5 %. Le score est normalisé en z-like ; le seuil d'alarme est 4,0.
 
 Point clé : ses alarmes ne sont conservées que si elles sont à **moins de 2 h** d'une

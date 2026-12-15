@@ -14,7 +14,7 @@ affiché comme confiance.
 
 ## 2. Données
 - Source : `data/readings_raw.csv` (réseau d'eau simulé, 11 capteurs, 2026).
-- Période d'entraînement : avant le `2026-03-15` (`Settings.train_end`), soit
+- Période d'entraînement : avant le `2026-03-11` (`Settings.train_end`), soit
   les données « normales » avant les fuites.
 - Aucune étiquette d'événement n'est utilisée pour l'entraînement.
 - Prétraitement : même nettoyage que l'agent (doublons, limites physiques,

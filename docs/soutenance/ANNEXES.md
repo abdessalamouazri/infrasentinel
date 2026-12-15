@@ -50,7 +50,7 @@ Ces fichiers sont produits par `scripts/evaluate.py` et suivis par DVC.
    coût, et le ML n'est qu'une confirmation.
 2. Pourquoi le ML ne crée-t-il pas d'incident ? → garde-fou : ±2 h d'une alarme statistique,
    incidents construits sur le statistique.
-3. Comment évite-t-on la fuite de données ? → entraînement avant le 15 mars uniquement.
+3. Comment évite-t-on la fuite de données ? → entraînement avant le 11 mars uniquement.
 4. Pourquoi DVC si les données sont petites ? → reproductibilité, versionnement, stage
    d'évaluation, future montée en charge.
 5. Que se passe-t-il si un capteur tombe ? → santé capteur, maintenance task, exclusion.

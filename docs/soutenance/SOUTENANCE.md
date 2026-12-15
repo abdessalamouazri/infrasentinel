@@ -18,7 +18,7 @@
 6. CLI : `python -m infrasentinel --approve --reviewer "Nom"` → audit JSONL.
 
 ## 3. ML et reproductibilité (2 min)
-- Isolation Forest : 62 features, entraînement avant le 15 mars, MLflow version 1.
+- Isolation Forest : 62 features, entraînement avant le 11 mars, MLflow version 1.
 - Garde-fou : alarmes ML à ±2 h d'une alarme statistique ; aucun incident inventé.
 - DVC : `data.dvc`, stage `evaluate`, `dvc repro` ; résultats dans `results/`.
 - 45 tests, ruff, mypy, Docker, CI.

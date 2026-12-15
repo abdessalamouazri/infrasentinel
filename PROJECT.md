@@ -422,7 +422,7 @@ timeline
 ## 11. Known limits (honest list)
 
 - **Simulated data.** The 600 m fingerprint rule matches the simulator; a real network needs a hydraulic model (EPANET).
-- **Time split:** the statistical baseline is evaluated on the whole simulated period; the ML model trains only before `2026-03-15` and is then evaluated on the rest. A stricter tri-partition is the next step.
+- **Time split:** the statistical baseline is evaluated on the whole simulated period; the ML model trains only before `2026-03-11` and is then evaluated on the rest. A stricter tri-partition is the next step.
 - **Weights are choices**, not physics (risk weights, 200 m exposure range) — to be agreed with the utility.
 - **Bridge:** linear temperature effect, no thermal lag, 2 months of simulated data only.
 - **Planning:** greedy + nearest neighbour, not optimal; straight grid streets.
@@ -472,7 +472,7 @@ streamlit run app/Home.py
 | Need | Implementation |
 |---|---|
 | Required ML | `infrasentinel/ml.py`: 62 features, Isolation Forest, normalized threshold, joblib artifact |
-| ML lifecycle | `scripts/train_ml.py`: train only before 2026-03-15, metrics, MLflow run + model registry |
+| ML lifecycle | `scripts/train_ml.py`: train only before 2026-03-11, metrics, MLflow run + model registry |
 | Data versioning | DVC: `data.dvc`, `dvc.yaml` evaluation stage, local remote `dvc-storage/` |
 | Reproducible evaluation | `scripts/evaluate.py` → `results/evaluation.json` + CSV tables |
 | Bridge end-to-end | `infrasentinel/bridge.py` + `app/pages/4_Bridge.py`; crack/settlement/truck scenarios |
