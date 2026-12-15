@@ -20,8 +20,8 @@ stages:
       nfiles: 3
     - path: scripts/evaluate.py
       hash: md5
-      md5: 08f72214ad9cffa720d617919771648f
-      size: 2423
+      md5: 6b02c9dbc94b70bbe6279c9053890d3c
+      size: 2402
     outs:
     - path: results
       hash: md5
