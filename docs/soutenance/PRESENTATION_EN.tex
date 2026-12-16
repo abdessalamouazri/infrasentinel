@@ -88,39 +88,19 @@
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{What the agent does, in four simple questions}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{1. Is something wrong?}
-        \small
-        The agent compares each reading with what is normal for that sensor, that day
-        and that time of day.
-      \end{block}
-      \begin{block}{2. Where is the problem?}
-        \small
-        It compares the changes seen on several sensors with the patterns expected for
-        each pipe, then ranks the three most likely pipes.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{3. How serious is it?}
-        \small
-        It combines the size of the problem with the number of people and facilities
-        that would be affected.
-      \end{block}
-      \begin{block}{4. What should we do?}
-        \small
-        It proposes an urgent or weekly visit, prepares a route, and asks a named
-        person to approve the intervention.
-      \end{block}
-    \end{column}
-  \end{columns}
-
-  \vspace{0.18cm}
-  \begin{exampleblock}{In one sentence}
-    \small
-    The agent does the analysis; a human keeps the decision and the responsibility.
-  \end{exampleblock}
+\begin{frame}{What the agent does}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{7pt}
+    \item \textbf{Is something wrong?} The agent compares each reading with what is
+    normal for that sensor, that day and that time of day.
+    \item \textbf{Where is the problem?} It compares the changes seen on several sensors
+    with the expected pattern of each pipe, then ranks the three most likely pipes.
+    \item \textbf{How serious is it?} It combines the size of the problem with the people
+    and facilities that would be affected.
+    \item \textbf{What should we do?} It proposes an urgent or weekly visit and prepares
+    a route for the team.
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -176,28 +156,19 @@
   and each 15-minute slot. When a new reading arrives, we compare it with that usual
   value and divide the difference by the normal variation. A score near zero is
   normal; a high score means the reading is far from what we expect.
-  \vspace{0.15cm}
+  \vspace{0.1cm}
 
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Fast watch: sudden bursts}
-        \small
-        A burst makes the pressure drop or the flow jump very quickly. To avoid
-        reacting to a single noisy reading, the agent waits for \textbf{two consecutive
-        abnormal readings} before raising an alarm.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Night watch: slow leaks}
-        \small
-        A slow leak can be hidden by daytime water use. The agent therefore also
-        compares the daily average between \textbf{2 and 4 a.m.}, when the network is
-        quiet and the leak is easier to see.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \begin{itemize}
+    \setlength{\itemsep}{5pt}
+    \item \textbf{Fast watch for bursts.} A burst makes pressure drop or flow jump very
+    quickly. To avoid reacting to a single noisy reading, the agent requires
+    \textbf{two consecutive abnormal readings}.
+    \item \textbf{Night watch for slow leaks.} A slow leak can be hidden by daytime water
+    use. The agent also compares the average between \textbf{2 and 4 a.m.}, when the
+    network is quiet and the leak is easier to see.
+  \end{itemize}
 
-  \vspace{0.15cm}
+  \vspace{0.1cm}
   \begin{alertblock}{One incident, not dozens of alerts}
     \small
     Nearby alarms are grouped into a single incident, so the team receives one clear
@@ -207,32 +178,24 @@
 
 % ------------------------------------------------------------
 \begin{frame}{How we find the right pipe}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Every pipe has a signature}
-        \small
-        When a leak appears, the sensors around it do not all react in the same way.
-        A pipe can therefore be described by the pattern of pressure changes it
-        should produce on its neighbours: its signature.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Comparing patterns}
-        \small
-        When an incident is detected, the agent compares the changes actually observed
-        with the expected signature of every pipe. The closest matches rise to the top.
-        Nearby acoustic sensors add another clue: they can hear the noise of escaping
-        water.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \small
+  When a leak appears, nearby sensors do not all react in the same way. Each pipe
+  therefore has a \textbf{signature}: the pattern of pressure changes it should produce
+  on its neighbours.
 
-  \vspace{0.25cm}
-  \begin{block}{The result shown to the team}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \setlength{\itemsep}{5pt}
+    \item Compare the observed changes with the signature of every pipe.
+    \item Add acoustic evidence from nearby listening sensors.
+    \item Rank the three most likely pipes.
+  \end{itemize}
+
+  \vspace{0.1cm}
+  \begin{block}{If the evidence is weak}
     \small
-    The agent displays the \textbf{three most likely pipes}. If the evidence is weak,
-    it recommends a cheap acoustic check before opening the road. This is safer than
-    sending a digging crew to the wrong place.
+    The agent recommends a cheap acoustic check before opening the road. This is safer
+    than sending a digging crew to the wrong place.
   \end{block}
 \end{frame}
 
@@ -244,27 +207,29 @@
         \small
         The agent multiplies two ideas: how likely the problem is to get worse, and
         what would happen if it did. A leak near a hospital, a school or a main road
-        has a larger impact than a leak in an empty area. The result is a simple
-        level: low, medium, high or critical.
+        has a larger impact than a leak in an empty area. The result is a simple level:
+        low, medium, high or critical.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{exampleblock}{Planning the work}
         \small
-        Critical and high incidents become emergency jobs. Other jobs are placed in
-        the weekly schedule. The planner respects each job's deadline, the working
-        hours of the teams, and the travel time between sites. It uses the pipe map
-        to find short routes.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Critical and high incidents become emergency jobs.
+          \item Other jobs go into the weekly schedule.
+          \item The planner respects deadlines, working hours and travel time.
+          \item Routes follow the pipe map.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
+  \vspace{0.2cm}
   \begin{alertblock}{A person always approves}
     \small
     The agent never sends a team by itself. A named person reviews the proposal and
-    approves it. The approval is written to an audit file, so the decision can be
-    explained later.
+    approves it; the approval is written to an audit file.
   \end{alertblock}
 \end{frame}
 
@@ -275,19 +240,20 @@
     \begin{column}{0.48\textwidth}
       \begin{block}{A model that learns what normal looks like}
         \small
-        The first detector is statistical and very transparent. We added an
-        \textbf{Isolation Forest} as a second opinion. Imagine that normal readings form
-        a cloud of points: the model learns the shape of that cloud and flags readings
-        that are easy to separate from it. It looks at 62 measurements at once.
+        The statistical detector is transparent. We added an \textbf{Isolation Forest}
+        as a second opinion: it learns the shape of normal readings and flags points
+        that are easy to separate from that cloud.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Kept under strict control}
+      \begin{exampleblock}{What keeps it safe}
         \small
-        The model is trained only on normal data from before 11 March 2026, so it does
-        not need examples of real leaks. Its alarm counts only if a statistical alarm
-        happened within two hours. It can never create an incident by itself. This
-        keeps the system safe and easy to explain.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Trained only on normal data from before 11 March 2026.
+          \item Looks at 62 measurements at once.
+          \item Only confirms a statistical alarm; never creates an incident alone.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
@@ -340,23 +306,24 @@
       \end{block}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{exampleblock}{How to read these numbers}
+      \begin{exampleblock}{What the numbers mean}
         \small
-        Every leak was found, and the correct pipe came first each time. A sudden
-        burst was detected in 15 minutes, while a slow leak needed about four days.
-        The single false alarm was pipe P26: it received a medium risk and led to a
-        cheap acoustic check, not to digging.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Every leak was found, and the correct pipe came first each time.
+          \item Bursts are caught quickly; slow leaks need several days of data before they become clear.
+          \item The only false alarm was pipe P26: medium risk led to an acoustic check, not digging.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.22cm}
+  \vspace{0.2cm}
   \begin{alertblock}{What the machine-learning model added}
     \small
-    It raised 26 alarms, all close to a statistical alarm, and created no incident
-    alone. With or without it, the detected leaks and the false alarm are the same.
-    On this data its value is a second opinion and a confidence score, not extra
-    detection. We report that honestly.
+    It raised 26 alarms, all near a statistical alarm, and created no incident alone.
+    With or without it, the detected leaks are the same. Its value here is confidence,
+    not extra detection; we report that honestly.
   \end{alertblock}
 \end{frame}
 
@@ -365,30 +332,34 @@
 \begin{frame}{Built to be trusted and reproduced}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Traceable decisions}
+      \begin{block}{Traceable by design}
         \small
-        Data Version Control (DVC) records which dataset produced which result.
-        MLflow records each training run and stores the model we use. Every approval
-        is written to an append-only audit file with the reviewer's name, so we can
-        replay why a visit was planned.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Data Version Control (DVC) records which dataset produced which result.
+          \item MLflow records each training run and stores the model.
+          \item Every approval is written to an audit file with the reviewer's name.
+        \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{exampleblock}{Easy to run and check}
         \small
-        Docker packages the application with its dependencies, so it runs the same
-        way on another computer. The project has 45 automated tests, runs automatic
-        checks on GitHub, and includes a six-page report.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Docker packages the application with its dependencies.
+          \item 45 automated tests and automatic checks on GitHub.
+          \item A six-page report explains the method and the results.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{block}{What this means for the jury}
+  \vspace{0.2cm}
+  \begin{center}
     \small
-    The results can be reproduced and checked, not only demonstrated once. The
-    project is a complete chain: data, model, decision, approval and audit.
-  \end{block}
+    The results can be reproduced and checked, not only demonstrated once.
+  \end{center}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -399,35 +370,16 @@
     From sensor readings to a clear, approved inspection plan.
   \end{center}
 
-  \vspace{0.25cm}
-  \begin{block}{What InfraSentinel shows}
-    \small
-    A water utility can turn the data it already collects into earlier and
-    better-targeted inspections. The statistical layer detects, the machine-learning
-    layer confirms, the planner organises the work, and a human keeps control. Every
-    important decision is explained and recorded.
-  \end{block}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Detect early.} Two consecutive readings catch bursts; the quiet night
+    window catches slow leaks.
+    \item \textbf{Decide clearly.} Pipes are ranked, risk is assessed, and visits are planned.
+    \item \textbf{Keep control.} A named person approves, and an audit trail records the choice.
+  \end{itemize}
 
-  \vspace{0.25cm}
-  \begin{columns}[T]
-    \begin{column}{0.31\textwidth}
-      \begin{exampleblock}{Detect early}
-        \small Two consecutive readings catch bursts; the quiet night window catches slow leaks.
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Decide clearly}
-        \small Rank the pipes, assess the impact, and plan the right visit.
-      \end{block}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Keep control}
-        \small A named person approves, and an audit trail records the choice.
-      \end{block}
-    \end{column}
-  \end{columns}
-
-  \vspace{0.35cm}
+  \vspace{0.5cm}
   \begin{center}
     \large Thank you --- questions?
   \end{center}

@@ -91,39 +91,20 @@
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Ce que fait l'agent, en quatre questions simples}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{1. Y a-t-il un problème ?}
-        \small
-        L'agent compare chaque mesure à ce qui est normal pour ce capteur, ce jour
-        et cette heure.
-      \end{block}
-      \begin{block}{2. Où est le problème ?}
-        \small
-        Il compare les variations observées sur plusieurs capteurs aux schémas
-        attendus pour chaque conduite, puis classe les trois conduites les plus probables.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{3. Est-ce grave ?}
-        \small
-        Il combine l'ampleur du problème avec le nombre de personnes et d'équipements
-        qui seraient touchés.
-      \end{block}
-      \begin{block}{4. Que faut-il faire ?}
-        \small
-        Il propose une visite urgente ou hebdomadaire, prépare une tournée et demande
-        à une personne nommée d'approuver l'intervention.
-      \end{block}
-    \end{column}
-  \end{columns}
-
-  \vspace{0.18cm}
-  \begin{exampleblock}{En une phrase}
-    \small
-    L'agent fait l'analyse ; un humain garde la décision et la responsabilité.
-  \end{exampleblock}
+\begin{frame}{Ce que fait l'agent}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{7pt}
+    \item \textbf{Y a-t-il un problème ?} L'agent compare chaque mesure à ce qui est
+    normal pour ce capteur, ce jour et cette heure.
+    \item \textbf{Où est le problème ?} Il compare les variations observées sur plusieurs
+    capteurs aux schémas attendus pour chaque conduite, puis classe les trois conduites
+    les plus probables.
+    \item \textbf{Est-ce grave ?} Il combine l'ampleur du problème avec les personnes et
+    les équipements qui seraient touchés.
+    \item \textbf{Que faut-il faire ?} Il propose une visite urgente ou hebdomadaire et
+    prépare une tournée pour l'équipe.
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -181,28 +162,19 @@
   arrive, nous la comparons à cette valeur habituelle et divisons l'écart par la
   variation normale. Un score proche de zéro est normal ; un score élevé signifie que
   la mesure est très loin de ce que nous attendons.
-  \vspace{0.15cm}
+  \vspace{0.1cm}
 
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Veille rapide : les ruptures soudaines}
-        \small
-        Une rupture fait baisser la pression ou augmenter le débit très vite. Pour
-        éviter de réagir à une seule mesure bruitée, l'agent attend \textbf{deux mesures
-        anormales consécutives} avant de déclencher une alarme.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Veille de nuit : les fuites lentes}
-        \small
-        Une fuite lente peut être masquée par la consommation de la journée. L'agent
-        compare donc aussi la moyenne journalière entre \textbf{2 h et 4 h du matin},
-        quand le réseau est calme et que la fuite se voit mieux.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \begin{itemize}
+    \setlength{\itemsep}{5pt}
+    \item \textbf{Veille rapide : les ruptures.} Une rupture fait baisser la pression ou
+    augmenter le débit très vite. Pour éviter de réagir à une seule mesure bruitée,
+    l'agent exige \textbf{deux mesures anormales consécutives}.
+    \item \textbf{Veille de nuit : les fuites lentes.} Une fuite lente peut être masquée
+    par la consommation de la journée. L'agent compare aussi la moyenne entre
+    \textbf{2 h et 4 h du matin}, quand le réseau est calme et que la fuite se voit mieux.
+  \end{itemize}
 
-  \vspace{0.15cm}
+  \vspace{0.1cm}
   \begin{alertblock}{Un incident, pas des dizaines d'alertes}
     \small
     Les alarmes proches sont regroupées en un seul incident, pour que l'équipe reçoive
@@ -212,32 +184,24 @@
 
 % ------------------------------------------------------------
 \begin{frame}{Comment trouver la bonne conduite}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Chaque conduite a une signature}
-        \small
-        Quand une fuite apparaît, les capteurs autour ne réagissent pas tous de la même
-        façon. Une conduite peut donc être décrite par le schéma des variations de
-        pression qu'elle devrait produire sur ses voisines : sa signature.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Comparer les schémas}
-        \small
-        Quand un incident est détecté, l'agent compare les variations réellement
-        observées à la signature attendue de chaque conduite. Les meilleures
-        correspondances remontent en tête. Les capteurs acoustiques proches ajoutent
-        un indice : ils peuvent entendre le bruit de l'eau qui s'échappe.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \small
+  Quand une fuite apparaît, les capteurs autour ne réagissent pas tous de la même
+  façon. Chaque conduite a donc une \textbf{signature} : le schéma des variations de
+  pression qu'elle devrait produire sur ses voisines.
 
-  \vspace{0.25cm}
-  \begin{block}{Le résultat montré à l'équipe}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \setlength{\itemsep}{5pt}
+    \item Comparer les variations observées à la signature de chaque conduite.
+    \item Ajouter l'indice des capteurs acoustiques proches.
+    \item Classer les trois conduites les plus probables.
+  \end{itemize}
+
+  \vspace{0.1cm}
+  \begin{block}{Si les indices sont faibles}
     \small
-    L'agent affiche les \textbf{trois conduites les plus probables}. Si les indices
-    sont faibles, il recommande une vérification acoustique peu coûteuse avant
-    d'ouvrir la route. C'est plus sûr que d'envoyer une équipe creuser au mauvais endroit.
+    L'agent recommande une vérification acoustique peu coûteuse avant d'ouvrir la route.
+    C'est plus sûr que d'envoyer une équipe creuser au mauvais endroit.
   \end{block}
 \end{frame}
 
@@ -256,21 +220,22 @@
     \begin{column}{0.48\textwidth}
       \begin{exampleblock}{Planifier le travail}
         \small
-        Les incidents critiques et élevés deviennent des interventions urgentes. Les
-        autres tâches sont placées dans le planning de la semaine. Le planificateur
-        respecte l'échéance de chaque tâche, les heures de travail des équipes et le
-        temps de trajet entre les sites. Il utilise la carte des conduites pour trouver
-        des tournées courtes.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Les incidents critiques et élevés deviennent des interventions urgentes.
+          \item Les autres tâches entrent dans le planning de la semaine.
+          \item Le planificateur respecte les échéances, les heures de travail et le temps de trajet.
+          \item Les tournées suivent la carte des conduites.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
+  \vspace{0.2cm}
   \begin{alertblock}{Une personne approuve toujours}
     \small
     L'agent n'envoie jamais une équipe tout seul. Une personne nommée examine la
-    proposition et l'approuve. L'approbation est écrite dans un journal d'audit, pour
-    pouvoir expliquer la décision plus tard.
+    proposition et l'approuve ; l'approbation est écrite dans un journal d'audit.
   \end{alertblock}
 \end{frame}
 
@@ -279,22 +244,22 @@
 \begin{frame}{L'apprentissage automatique comme second avis}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Un modèle qui apprend à quoi ressemble la normale}
+      \begin{block}{Un modèle qui apprend la normale}
         \small
-        Le premier détecteur est statistique et très transparent. Nous avons ajouté un
-        modèle \textbf{Isolation Forest} comme second avis. Imaginez que les mesures
-        normales forment un nuage de points : le modèle apprend la forme de ce nuage
-        et signale les mesures faciles à séparer de lui. Il regarde 62 mesures à la fois.
+        Le détecteur statistique est transparent. Nous avons ajouté un modèle
+        \textbf{Isolation Forest} comme second avis : il apprend la forme des mesures
+        normales et signale les points faciles à séparer de ce nuage.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Gardé sous contrôle strict}
+      \begin{exampleblock}{Ce qui le garde sûr}
         \small
-        Le modèle est entraîné uniquement sur des données normales d'avant le
-        11 mars 2026 ; il n'a donc pas besoin d'exemples de fuites réelles. Son alarme
-        compte seulement si une alarme statistique a eu lieu dans les deux heures. Il
-        ne peut jamais créer un incident seul. Cela garde le système sûr et facile à
-        expliquer.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Entraîné uniquement sur des données normales d'avant le 11 mars 2026.
+          \item Regarde 62 mesures à la fois.
+          \item Confirme seulement une alarme statistique ; ne crée jamais un incident seul.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
@@ -349,22 +314,23 @@
     \begin{column}{0.49\textwidth}
       \begin{exampleblock}{Comment lire ces chiffres}
         \small
-        Chaque fuite a été trouvée, et la bonne conduite est arrivée première à chaque
-        fois. Une rupture soudaine a été détectée en 15 minutes, tandis qu'une fuite
-        lente a demandé environ quatre jours. La seule fausse alarme concernait la
-        conduite P26 : elle a reçu un risque moyen et a mené à une vérification
-        acoustique peu coûteuse, pas à des travaux de terrassement.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Chaque fuite a été trouvée, et la bonne conduite est arrivée première à chaque fois.
+          \item Les ruptures sont repérées vite ; les fuites lentes demandent plusieurs jours de données avant de devenir claires.
+          \item La seule fausse alarme concernait la conduite P26 : un risque moyen a mené à une vérification acoustique, pas à des terrassements.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.22cm}
+  \vspace{0.02cm}
   \begin{alertblock}{Ce que le modèle d'apprentissage automatique a apporté}
     \small
     Il a déclenché 26 alarmes, toutes proches d'une alarme statistique, et n'a créé
-    aucun incident seul. Avec ou sans lui, les fuites détectées et la fausse alarme
-    sont les mêmes. Sur ces données, sa valeur est un second avis et un score de
-    confiance, pas une détection supplémentaire. Nous le disons honnêtement.
+    aucun incident seul. Avec ou sans lui, les fuites détectées sont les mêmes. Sa
+    valeur ici est un score de confiance, pas une détection supplémentaire ; nous le
+    disons honnêtement.
   \end{alertblock}
 \end{frame}
 
@@ -375,29 +341,32 @@
     \begin{column}{0.48\textwidth}
       \begin{block}{Des décisions traçables}
         \small
-        La gestion de versions des données (DVC, \emph{Data Version Control}) enregistre
-        quel jeu de données a produit quel résultat. MLflow enregistre chaque
-        entraînement et conserve le modèle utilisé. Chaque approbation est écrite dans
-        un journal d'audit en ajout seul, avec le nom du relecteur, pour pouvoir
-        expliquer pourquoi une visite a été prévue.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item La gestion de versions des données (DVC) enregistre quel jeu de données a produit quel résultat.
+          \item MLflow enregistre chaque entraînement et conserve le modèle.
+          \item Chaque approbation est écrite dans un journal d'audit avec le nom du relecteur.
+        \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{exampleblock}{Facile à lancer et à vérifier}
         \small
-        Docker emballe l'application avec ses dépendances, pour qu'elle tourne de la
-        même façon sur un autre ordinateur. Le projet contient 45 tests automatisés,
-        lance des vérifications automatiques sur GitHub et inclut un rapport de six pages.
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Docker emballe l'application avec ses dépendances.
+          \item 45 tests automatisés et des vérifications automatiques sur GitHub.
+          \item Un rapport de six pages explique la méthode et les résultats.
+        \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{block}{Ce que cela signifie pour le jury}
+  \vspace{0.2cm}
+  \begin{center}
     \small
     Les résultats peuvent être reproduits et vérifiés, pas seulement montrés une fois.
-    Le projet forme une chaîne complète : données, modèle, décision, approbation et audit.
-  \end{block}
+  \end{center}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -408,35 +377,18 @@
     Des mesures des capteurs à un plan d'inspection clair et approuvé.
   \end{center}
 
-  \vspace{0.1cm}
-  \begin{block}{Ce que montre InfraSentinel}
-    \small
-    Un service des eaux peut transformer les données qu'il collecte déjà en inspections
-    plus précoces et mieux ciblées. La couche statistique détecte, la couche
-    d'apprentissage automatique confirme, le planificateur organise le travail et un
-    humain garde le contrôle. Chaque décision importante est expliquée et enregistrée.
-  \end{block}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Détecter tôt.} Deux mesures consécutives attrapent les ruptures ; la
+    fenêtre calme de la nuit attrape les fuites lentes.
+    \item \textbf{Décider clairement.} Les conduites sont classées, le risque est évalué
+    et les visites sont planifiées.
+    \item \textbf{Garder le contrôle.} Une personne nommée approuve, et un journal
+    d'audit enregistre le choix.
+  \end{itemize}
 
-  \vspace{0.12cm}
-  \begin{columns}[T]
-    \begin{column}{0.31\textwidth}
-      \begin{exampleblock}{Détecter tôt}
-        \small Deux mesures consécutives attrapent les ruptures ; la fenêtre calme de la nuit attrape les fuites lentes.
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Décider clairement}
-        \small Classer les conduites, évaluer l'impact et planifier la bonne visite.
-      \end{block}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Garder le contrôle}
-        \small Une personne nommée approuve, et un journal d'audit enregistre le choix.
-      \end{block}
-    \end{column}
-  \end{columns}
-
-  \vspace{0.15cm}
+  \vspace{0.5cm}
   \begin{center}
     \large Merci --- questions ?
   \end{center}
