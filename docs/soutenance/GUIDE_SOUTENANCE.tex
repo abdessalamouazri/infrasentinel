@@ -146,7 +146,7 @@ Module ``D\'eveloppement et d\'eploiement d'applications intelligentes''\\[2mm]
 \centering
 \large
 \textit{``InfraSentinel is an IoT monitoring agent that turns raw sensor data from a water
-network and a bridge into a ranked, explained and approved inspection plan.''}
+network into a ranked, explained and approved inspection plan.''}
 \end{minipage}
 
 \vfill
@@ -169,32 +169,31 @@ network and a bridge into a ranked, explained and approved inspection plan.''}
 
 \begin{keybox}[Say this first]
 \textbf{InfraSentinel is an IoT monitoring agent that turns raw sensor data from a water
-network and a bridge into a ranked, explained and approved inspection plan.}
+network into a ranked, explained and approved inspection plan.}
 \end{keybox}
 
 It answers four questions automatically:
 
 \begin{enumerate}
   \item \textbf{Is something wrong?} --- detect unusual behaviour.
-  \item \textbf{Where is it?} --- localise the probable pipe or bridge component.
+  \item \textbf{Where is it?} --- localise the probable pipe.
   \item \textbf{How dangerous is it?} --- evaluate risk with likelihood, consequence and GIS.
   \item \textbf{Who should go, and when?} --- plan a field intervention and a weekly route.
 \end{enumerate}
 
 \begin{keybox}[Opening script --- 30 seconds]
-``Every day, infrastructure is inspected on a calendar: every pipe, every bridge pier,
-every few years, whether there is a problem or not. Leaks are found late, cracks are seen
-at the next visual inspection, and teams spend time where nothing is wrong. We built an
-agent that uses sensor data to decide where inspection is actually needed.''
+``Every day, water networks are inspected on a calendar: every pipe, every valve,
+every few years, whether there is a problem or not. Leaks are found late, repairs are
+more expensive, and teams spend time where nothing is wrong. We built an agent that uses
+sensor data to decide where inspection is actually needed.''
 \end{keybox}
 
 % ------------------------------------------------------------
 \section{The problem}
 % ------------------------------------------------------------
 
-Today, water utilities and bridge owners inspect on a calendar. Leaks are discovered when
-water reaches the street. Cracks are discovered at the next visual inspection. Repairs are
-more expensive, and some failures become dangerous.
+Today, water utilities inspect on a calendar. Leaks are discovered when
+water reaches the street. Repairs are more expensive, and some failures become dangerous.
 
 \begin{table}[H]
 \centering
@@ -205,7 +204,6 @@ more expensive, and some failures become dangerous.
 Trigger & Calendar & Data \\
 Coverage & Inspect everything blindly & Inspect where the data says it matters \\
 Leak detection & Days, sometimes weeks & 15 minutes for a burst \\
-Bridge crack & Next visual inspection & Followed day by day \\
 Decision & Implicit, hard to audit & Ranked, explained, approved and logged \\
 \bottomrule
 \end{tabularx}
@@ -222,8 +220,7 @@ inspection} early enough --- without inspecting everything blindly?
 \section{Overall architecture}
 % ------------------------------------------------------------
 
-The same loop runs on both infrastructures. The water network uses flow, pressure and
-acoustic sensors. The bridge uses strain, crack, tilt, temperature and vibration sensors.
+The loop runs on the water network, which uses flow, pressure and acoustic sensors.
 
 \begin{figure}[H]
 \centering
@@ -322,21 +319,6 @@ Audit / human gate & \code{AuditLog} & The agent proposes; a human approves. \\
   \item Weekly inspection plan for two teams.
 \end{itemize}
 
-\subsection{Bridge}
-
-\begin{itemize}
-  \item 11 sensors: strain, crack, tilt, temperature and vibration.
-  \item Thermal compensation: each structural sensor is regressed against deck temperature.
-  \item Detection of:
-  \begin{itemize}
-    \item crack growth in span 2;
-    \item pier 2 settlement;
-    \item a heavy truck, correctly ignored as a transient event.
-  \end{itemize}
-  \item 2{,}928 timestamps over the bridge campaign.
-  \item Bridge incidents, risk timeline and intervention jobs.
-\end{itemize}
-
 \subsection{Machine learning}
 
 The cadrage required ML, so we added an \textbf{Isolation Forest} as a confirmation layer.
@@ -390,9 +372,6 @@ Burst detection delay & \textbf{15 minutes} \\
 Slow leak detection delay & \textbf{4 days 4 hours} \\
 False alarms & \textbf{1} \\
 Emergency deadlines met & \textbf{All} \\
-Bridge crack & \textbf{Detected in 4 days} \\
-Bridge pier settlement & \textbf{Detected in 1.5 hours} \\
-Heavy truck & \textbf{Correctly ignored} \\
 ML alarms & \textbf{26}, all near a statistical alarm \\
 ML-only incidents & \textbf{0} \\
 Tests & \textbf{45 / 45} \\
@@ -517,36 +496,6 @@ normal data, so it does not need labels.
 \label{fig:mlgate}
 \end{figure}
 
-\subsection{Bridge}
-
-The bridge moves with temperature. We learn the normal relationship:
-
-\begin{center}
-\large
-$\text{sensor value} \approx a + b \times \text{temperature}$
-\end{center}
-
-Then we look at the residual. A crack or settlement creates a residual that does not
-follow temperature.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[scale=1.0]
-  \draw[->, thick] (0,0) -- (6.5,0) node[right] {\small temperature};
-  \draw[->, thick] (0,0) -- (0,3.7) node[above] {\small sensor value};
-  \draw[very thick, navy] (0.4,0.8) -- (5.8,2.9);
-  \node[navy, font=\small] at (5.2,2.35) {normal thermal response};
-  \foreach \x/\y in {0.9/1.2, 1.4/1.15, 1.9/1.55, 2.4/1.55, 2.9/2.0, 3.4/1.95, 3.9/2.4, 4.4/2.35, 4.9/2.8} {
-    \fill[navy] (\x,\y) circle (1.4pt);
-  }
-  \fill[amber] (3.0,2.75) circle (2.2pt);
-  \draw[amber, dashed] (3.0,2.03) -- (3.0,2.75);
-  \node[amber, font=\small, align=left] at (4.2,3.25) {residual $\rightarrow$ z-score};
-\end{tikzpicture}
-\caption{Thermal compensation: we detect what does not follow temperature.}
-\label{fig:bridge}
-\end{figure}
-
 % ------------------------------------------------------------
 \section{Demo script for tomorrow --- 12 minutes}
 \label{sec:demo}
@@ -581,9 +530,8 @@ Have a backup video or screenshots in case the live demo fails.
 2:00 & Incidents & Open incident I01. Show the 15-minute detection, sensors, top-3 pipes, critical risk 70 and action. Mention I04: one false alarm, medium risk, acoustic survey. \\
 4:00 & Plan & Show emergency dispatch, weekly Gantt and routes. Use the approval form with a name. Say: ``The agent never sends a team alone; a human approves.'' \\
 6:00 & Sensors & Show S05 frozen sensor and A07 battery. Explain that sensor health becomes maintenance work. \\
-7:00 & Bridge & Show the bridge map, BI1 crack and BI2 pier settlement. Show the risk timeline. Explain that the truck was ignored. \\
-9:00 & Model & Show the ML suspicion curve and the L2 vs L3 comparison. Say: ``ML confirms, but does not create incidents.'' \\
-11:00 & CLI / audit & Run the approval command. Show the dry run or approval message and the audit log line. \\
+7:00 & Model & Show the ML suspicion curve and the L2 vs L3 comparison. Say: ``ML confirms, but does not create incidents.'' \\
+9:00 & CLI / audit & Run the approval command. Show the dry run or approval message and the audit log line. \\
 11:30 & Closing & ``InfraSentinel is not just a leak detector. It is an explainable decision loop: detect, localise, prioritise, plan, approve and audit.'' \\
 \bottomrule
 \caption{12-minute live demo sequence.}
@@ -612,14 +560,13 @@ python -m infrasentinel --approve --reviewer "Your Name"
 2 & Problem & Calendar-based inspection vs data-driven inspection. \\
 3 & Architecture & The eight-step loop (Figure~\ref{fig:architecture}). \\
 4 & Water network & Detection, localisation, risk, planning. \\
-5 & Bridge & Thermal compensation, crack, settlement, truck. \\
-6 & Machine learning & Isolation Forest + confirmation gate (Figure~\ref{fig:mlgate}). \\
-7 & Results & 3/3 leaks, 1 false alarm, bridge results. \\
-8 & Engineering & DVC, MLflow, audit, Docker, CI, tests. \\
-9 & Limits and future work & Simulated data, bridge model, greedy planner. \\
-10 & Conclusion & The closing statement. \\
+5 & Machine learning & Isolation Forest + confirmation gate (Figure~\ref{fig:mlgate}). \\
+6 & Results & 3/3 leaks, 1 false alarm, top-3 localisation. \\
+7 & Engineering & DVC, MLflow, audit, Docker, CI, tests. \\
+8 & Limits and future work & Simulated data, greedy planner. \\
+9 & Conclusion & The closing statement. \\
 \bottomrule
-\caption{Ten-slide story for the oral defence.}
+\caption{Nine-slide story for the oral defence.}
 \end{longtable}
 
 % ------------------------------------------------------------
@@ -644,8 +591,8 @@ Why is there a false alarm? & One incident on P26, medium risk. It is ranked las
 What happens if a sensor fails? & Sensor health detects frozen sensors, weak signal and low battery. These become maintenance jobs. \\
 Why DVC and MLflow? & DVC versions data and reproduces evaluation. MLflow versions training runs and the model. \\
 Why human approval? & Field action has safety and legal consequences. The agent proposes; a named human approves; the decision is logged. \\
-What is the biggest limitation? & Simulated data. The bridge model is also simplified, and the planner is greedy rather than optimal. \\
-What would you do next? & Validate on real data, add drift detection and retraining, improve bridge features, and optimise routing with OR-Tools. \\
+What is the biggest limitation? & Simulated data, and the planner is greedy rather than optimal. \\
+What would you do next? & Validate on real data, add drift detection and retraining, improve the hydraulic model, and optimise routing with OR-Tools. \\
 \bottomrule
 \caption{Ten questions you are likely to receive.}
 \end{longtable}
@@ -656,8 +603,7 @@ What would you do next? & Validate on real data, add drift detection and retrain
 
 \begin{keybox}[Say this at the end]
 ``InfraSentinel shows that we can go from raw IoT measurements to a safe, explainable and
-reproducible inspection plan. The statistical layer detects, the ML layer confirms, the
-bridge layer monitors structures, and the audit layer keeps humans in control.''
+reproducible inspection plan. The statistical layer detects, the ML layer confirms, and the audit layer keeps humans in control.''
 \end{keybox}
 
 % ------------------------------------------------------------
@@ -672,8 +618,6 @@ bridge layer monitors structures, and the audit layer keeps humans in control.''
 \textbf{Item} & \textbf{Value} \\
 \midrule
 Branch & \code{main} \\
-Final commit & \code{512dd0a} \\
-History & 24 commits, balanced 12 / 12 between the two authors \\
 Tests & 45 passing \\
 Lint / types & Ruff and mypy clean \\
 Data pipeline & DVC clean and reproducible \\
@@ -723,10 +667,9 @@ docker run --rm -p 8501:8501 infrasentinel
   \item \textbf{Purpose:} turn raw IoT data into a ranked, explained and approved inspection plan.
   \item \textbf{Loop:} collect, clean, detect, localise, risk, plan, approve, audit, dashboard.
   \item \textbf{Water results:} 3/3 leaks, true pipe \#1, 15 min burst, 1 false alarm.
-  \item \textbf{Bridge results:} crack and settlement detected, heavy truck ignored.
   \item \textbf{ML:} Isolation Forest confirms, never creates an incident alone. No recall gain on this dataset.
   \item \textbf{Engineering:} DVC, MLflow, audit log, Docker, CI, 45 tests.
-  \item \textbf{Limits:} simulated data, simplified bridge, greedy planner.
+  \item \textbf{Limits:} simulated data, greedy planner.
   \item \textbf{Next:} real data, drift detection, EPANET, OR-Tools.
 \end{itemize}
 \end{keybox}

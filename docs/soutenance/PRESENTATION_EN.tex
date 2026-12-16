@@ -56,7 +56,7 @@
   \vspace{-0.25cm}
   \begin{center}
     \footnotesize\color{navy}
-    Water network + bridge \quad$\cdot$\quad Detection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risk \quad$\cdot$\quad Planning \quad$\cdot$\quad Audit
+    Water network \quad$\cdot$\quad Detection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risk \quad$\cdot$\quad Planning \quad$\cdot$\quad Audit
   \end{center}
 \end{frame}
 
@@ -79,7 +79,7 @@
         \begin{itemize}\small
           \item Use sensor data to decide where to inspect.
           \item Detect a burst in 15 minutes.
-          \item Follow a bridge crack day by day.
+          \item Follow a slow leak over several days.
           \item Rank, explain and audit every decision.
         \end{itemize}
       \end{exampleblock}
@@ -155,7 +155,7 @@
   }
   \vspace{0.15cm}
   \begin{itemize}\small
-    \item Both infrastructures feed the same loop: water network (20 sensors) and bridge (11 sensors).
+    \item Water network: 20 sensors, 31 pipes, 20 nodes and 112,612 readings.
     \item \textbf{Facade}, \textbf{Strategy}, \textbf{Repository}, \textbf{Config} and \textbf{Audit} patterns.
   \end{itemize}
 \end{frame}
@@ -213,52 +213,6 @@
           \item Dijkstra routes on the network graph.
           \item 2 teams, 15 jobs planned; all deadlines met.
         \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------
-\section{Bridge}
-\begin{frame}{Bridge: remove the thermal effect first}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]
-        \draw[->, thick] (0,0) -- (6.2,0) node[right] {\scriptsize temperature};
-        \draw[->, thick] (0,0) -- (0,3.4) node[above] {\scriptsize sensor};
-        \draw[very thick, navy] (0.4,0.8) -- (5.6,2.7);
-        \node[navy, font=\scriptsize] at (4.8,2.15) {normal};
-        \foreach \x/\y in {0.9/1.15, 1.4/1.1, 1.9/1.45, 2.4/1.5, 2.9/1.9, 3.4/1.85, 3.9/2.3, 4.4/2.25, 4.9/2.65} {
-          \fill[navy] (\x,\y) circle (1.4pt);
-        }
-        \fill[amber] (3.0,2.65) circle (2.2pt);
-        \draw[amber, dashed] (3.0,1.97) -- (3.0,2.65);
-        \node[amber, font=\scriptsize, align=left] at (4.3,3.15) {residual $\rightarrow$ z-score};
-      \end{tikzpicture}
-
-      \vspace{0.1cm}
-      \[
-        \text{sensor} \approx a + b \times \text{temperature}
-      \]
-      \begin{itemize}\small
-        \item Learn $a,b$ on the normal period.
-        \item A crack or settlement creates a residual.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Bridge results}
-        \begin{itemize}
-          \item Crack in span 2: detected in 4 days.
-          \item Pier 2 settlement: detected in 1.5 hours.
-          \item Heavy truck: correctly ignored.
-          \item 2 incidents, 4 bridge jobs, risk timeline.
-        \end{itemize}
-      \end{exampleblock}
-      \vspace{0.1cm}
-      \begin{block}{Why it matters}
-        A raw strain signal is dominated by temperature. The residual reveals damage
-        that would otherwise stay hidden.
       \end{block}
     \end{column}
   \end{columns}
@@ -323,11 +277,10 @@
       \end{block}
     \end{column}
     \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Bridge and engineering}
+      \begin{exampleblock}{Detection and model}
         \begin{itemize}
-          \item Crack: 4 days.
-          \item Pier settlement: 1.5 h.
-          \item Truck: ignored.
+          \item 20 sensors, 31 pipes, 20 nodes.
+          \item 112,612 readings.
           \item 26 ML alarms, 0 ML-only incidents.
           \item 45 / 45 tests.
         \end{itemize}
@@ -394,9 +347,8 @@
       2:00 & Incidents & I01: 15 min, sensors, top-3, critical risk. \\
       4:00 & Plan & Emergency dispatch, Gantt, routes, approval form. \\
       6:00 & Sensors & S05 frozen, A07 battery, maintenance jobs. \\
-      7:00 & Bridge & BI1 crack, BI2 settlement, truck ignored, risk timeline. \\
-      9:00 & Model & ML score, 26 alarms, L2 vs L3 comparison. \\
-      11:00 & CLI / audit & Dry run, approval, audit log line. \\
+      7:00 & Model & ML score, 26 alarms, L2 vs L3 comparison. \\
+      9:00 & CLI / audit & Dry run, approval, audit log line. \\
       11:30 & Close & The agent proposes; the human approves. \\
       \bottomrule
     \end{tabularx}
@@ -411,7 +363,7 @@
       \begin{alertblock}{Honest limits}
         \begin{itemize}
           \item Simulated data, not field data.
-          \item Bridge model is linear in temperature.
+          \item Only one simulated water network.
           \item ML is confirmation-only; no recall gain here.
           \item Planner is greedy, not optimal.
           \item Local DVC remote and local audit log.
@@ -425,7 +377,7 @@
           \item Drift detection and retraining.
           \item EPANET hydraulic model.
           \item OR-Tools routing.
-          \item Later: deep learning on acoustics and images.
+          \item Later: deep learning on acoustic signals.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -471,7 +423,7 @@
     \item[Why not deep learning?] No labelled failure history; need explainable decisions.
     \item[Why no ML recall gain?] Leaks are already visible in univariate statistics; ML adds multivariate confidence.
     \item[Why human approval?] Field action has safety and legal consequences; the agent proposes, a named human approves.
-    \item[Biggest limitation?] Simulated data, simplified bridge model and greedy planner.
+    \item[Biggest limitation?] Simulated data and a greedy planner; no field validation yet.
   \end{description}
 \end{frame}
 

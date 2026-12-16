@@ -57,7 +57,7 @@
   \vspace{-0.25cm}
   \begin{center}
     \footnotesize\color{navy}
-    Réseau d'eau + pont \quad$\cdot$\quad Détection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risque \quad$\cdot$\quad Planification \quad$\cdot$\quad Audit
+    Réseau d'eau \quad$\cdot$\quad Détection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risque \quad$\cdot$\quad Planification \quad$\cdot$\quad Audit
   \end{center}
 \end{frame}
 
@@ -80,7 +80,7 @@
         \begin{itemize}\small
           \item Utiliser les capteurs pour décider où inspecter.
           \item Détecter une rupture en 15 minutes.
-          \item Suivre une fissure de pont jour après jour.
+          \item Suivre une fuite lente sur plusieurs jours.
           \item Classer, expliquer et auditer chaque décision.
         \end{itemize}
       \end{exampleblock}
@@ -157,7 +157,7 @@
   }
   \vspace{0.15cm}
   \begin{itemize}\small
-    \item Les deux infrastructures alimentent la même boucle : réseau d'eau (20 capteurs) et pont (11 capteurs).
+    \item Réseau d'eau : 20 capteurs, 31 conduites, 20 noeuds et 112 612 mesures.
     \item Patrons \textbf{Facade}, \textbf{Strategy}, \textbf{Repository}, \textbf{Config} et \textbf{Audit}.
   \end{itemize}
 \end{frame}
@@ -215,52 +215,6 @@
           \item Tournées Dijkstra sur le graphe.
           \item 2 équipes, 15 tâches planifiées ; toutes les échéances respectées.
         \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------
-\section{Pont}
-\begin{frame}{Pont : retirer d'abord l'effet thermique}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]
-        \draw[->, thick] (0,0) -- (6.2,0) node[right] {\scriptsize température};
-        \draw[->, thick] (0,0) -- (0,3.4) node[above] {\scriptsize capteur};
-        \draw[very thick, navy] (0.4,0.8) -- (5.6,2.7);
-        \node[navy, font=\scriptsize] at (4.8,2.15) {normal};
-        \foreach \x/\y in {0.9/1.15, 1.4/1.1, 1.9/1.45, 2.4/1.5, 2.9/1.9, 3.4/1.85, 3.9/2.3, 4.4/2.25, 4.9/2.65} {
-          \fill[navy] (\x,\y) circle (1.4pt);
-        }
-        \fill[amber] (3.0,2.65) circle (2.2pt);
-        \draw[amber, dashed] (3.0,1.97) -- (3.0,2.65);
-        \node[amber, font=\scriptsize, align=left] at (4.3,3.15) {résidu $\rightarrow$ score z};
-      \end{tikzpicture}
-
-      \vspace{0.1cm}
-      \[
-        \text{capteur} \approx a + b \times \text{température}
-      \]
-      \begin{itemize}\small
-        \item Apprendre $a,b$ sur la période normale.
-        \item Une fissure ou un tassement crée un résidu.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Résultats du pont}
-        \begin{itemize}
-          \item Fissure travée 2 : détectée en 4 jours.
-          \item Tassement pile 2 : détecté en 1,5 heure.
-          \item Camion lourd : correctement ignoré.
-          \item 2 incidents, 4 tâches pont, chronologie du risque.
-        \end{itemize}
-      \end{exampleblock}
-      \vspace{0.1cm}
-      \begin{block}{Pourquoi c'est important}
-        Un signal de déformation brut est dominé par la température. Le résidu révèle
-        un dommage qui resterait caché.
       \end{block}
     \end{column}
   \end{columns}
@@ -325,11 +279,10 @@
       \end{block}
     \end{column}
     \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Pont et ingénierie}
+      \begin{exampleblock}{Détection et modèle}
         \begin{itemize}
-          \item Fissure : 4 jours.
-          \item Tassement pile : 1,5 h.
-          \item Camion : ignoré.
+          \item 20 capteurs, 31 conduites, 20 noeuds.
+          \item 112 612 mesures.
           \item 26 alarmes ML, 0 incident ML seul.
           \item 45 / 45 tests.
         \end{itemize}
@@ -396,9 +349,8 @@
       2:00 & Incidents & I01 : 15 min, capteurs, top 3, risque critique. \\
       4:00 & Plan & Intervention urgente, Gantt, tournées, formulaire d'approbation. \\
       6:00 & Capteurs & S05 gelé, batterie A07, tâches de maintenance. \\
-      7:00 & Pont & BI1 fissure, BI2 tassement, camion ignoré, chronologie du risque. \\
-      9:00 & Modèle & Score ML, 26 alarmes, comparaison L2 vs L3. \\
-      11:00 & CLI / audit & Exécution à blanc, approbation, ligne du journal d'audit. \\
+      7:00 & Modèle & Score ML, 26 alarmes, comparaison L2 vs L3. \\
+      9:00 & CLI / audit & Exécution à blanc, approbation, ligne du journal d'audit. \\
       11:30 & Clôture & L'agent propose ; l'humain approuve. \\
       \bottomrule
     \end{tabularx}
@@ -413,7 +365,7 @@
       \begin{alertblock}{Limites honnêtes}
         \begin{itemize}
           \item Données simulées, pas de données terrain.
-          \item Modèle du pont linéaire en température.
+          \item Un seul scénario de réseau simulé.
           \item Le ML confirme seulement ; pas de gain de rappel ici.
           \item Planificateur glouton, pas optimal.
           \item Remote DVC local et journal d'audit local.
@@ -427,7 +379,7 @@
           \item Détection de dérive et réentraînement.
           \item Modèle hydraulique EPANET.
           \item Tournées OR-Tools.
-          \item Plus tard : deep learning sur acoustique et images.
+          \item Plus tard : deep learning sur signaux acoustiques.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -473,7 +425,7 @@
     \item[Pourquoi pas du deep learning ?] Pas d'historique de pannes étiqueté ; besoin de décisions explicables.
     \item[Pourquoi pas de gain de rappel ML ?] Les fuites sont déjà visibles dans les statistiques univariées ; le ML ajoute une confiance multivariée.
     \item[Pourquoi une approbation humaine ?] Une intervention terrain a des conséquences de sécurité et juridiques ; l'agent propose, un humain nommé approuve.
-    \item[Plus grande limite ?] Données simulées, modèle du pont simplifié et planificateur glouton.
+    \item[Plus grande limite ?] Données simulées et planificateur glouton ; pas encore de validation terrain.
   \end{description}
 \end{frame}
 
