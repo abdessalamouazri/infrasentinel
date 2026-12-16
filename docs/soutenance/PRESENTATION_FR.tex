@@ -1,0 +1,492 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+\usetheme{Madrid}
+\definecolor{navy}{HTML}{123B5D}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{softblue}{HTML}{EDF4FA}
+\definecolor{softgreen}{HTML}{ECFDF5}
+\definecolor{softred}{HTML}{FEF2F2}
+
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{title}{fg=white,bg=navy}
+\setbeamercolor{subtitle}{fg=white,bg=navy}
+\setbeamercolor{author}{fg=navy}
+\setbeamercolor{institute}{fg=navy}
+\setbeamercolor{date}{fg=navy}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{bg=softblue}
+\setbeamercolor{block title alerted}{fg=white,bg=amber}
+\setbeamercolor{block body alerted}{bg=softred}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{bg=softgreen}
+\setbeamercolor{normal text}{fg=black!88}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setlength{\parskip}{2pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title[InfraSentinel]{InfraSentinel}
+\subtitle{Un agent IoT qui transforme les données capteurs en plan d'inspection}
+\author[G1]{Abdessalam OUAZRI \and Mouad BERRAMI}
+\institute[Projet \#39]{Projet \#39 -- Groupe G1\\Module \og Développement et déploiement d'applications intelligentes \fg{}}
+\date{15 décembre 2026}
+
+\begin{document}
+
+% ------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-0.25cm}
+  \begin{center}
+    \footnotesize\color{navy}
+    Réseau d'eau + pont \quad$\cdot$\quad Détection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risque \quad$\cdot$\quad Planification \quad$\cdot$\quad Audit
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Problème}
+\begin{frame}{Le problème : inspecter à calendrier fixe}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Aujourd'hui}
+        \begin{itemize}\small
+          \item Inspecter chaque conduite et chaque pile selon un calendrier.
+          \item Les fuites sont découvertes quand l'eau atteint la rue.
+          \item Les fissures sont vues à l'inspection visuelle suivante.
+          \item Les équipes passent où il n'y a rien d'anormal.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Avec InfraSentinel}
+        \begin{itemize}\small
+          \item Utiliser les capteurs pour décider où inspecter.
+          \item Détecter une rupture en 15 minutes.
+          \item Suivre une fissure de pont jour après jour.
+          \item Classer, expliquer et auditer chaque décision.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.12cm}
+  \begin{alertblock}{La question}
+    \small
+    À partir de mesures LoRaWAN toutes les 15 minutes, comment un agent peut-il
+    \textbf{détecter}, \textbf{localiser}, \textbf{évaluer le risque} et \textbf{planifier une inspection}
+    tôt --- sans tout vérifier ?
+  \end{alertblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Ce que l'agent répond}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Y a-t-il un problème ?}
+        Score z statistique + confirmation Isolation Forest.
+      \end{block}
+      \begin{block}{2. Où est-il ?}
+        Empreintes sur le graphe + indice acoustique $\rightarrow$ top 3 conduites.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. Quel est le danger ?}
+        Vraisemblance $\times$ conséquence + exposition SIG.
+      \end{block}
+      \begin{block}{4. Qui y va, et quand ?}
+        Échéances + ordonnancement EDF + tournées Dijkstra.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.25cm}
+  \begin{exampleblock}{Et avant toute action terrain}
+    L'agent propose ; un humain nommé approuve ; la décision est écrite dans un journal d'audit.
+  \end{exampleblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Architecture}
+\begin{frame}{Architecture globale}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=26mm,
+                minimum height=9mm, align=center, font=\scriptsize\bfseries},
+    amberbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=26mm,
+                     minimum height=9mm, align=center, font=\scriptsize\bfseries},
+    arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy}
+  ]
+    \node[box] (collect) at (0,0) {Collecter};
+    \node[box] (clean) at (3.3,0) {Nettoyer};
+    \node[box] (detect) at (6.6,0) {Détecter};
+    \node[box] (localise) at (9.9,0) {Localiser};
+    \node[box] (risk) at (9.9,-1.7) {Évaluer le risque};
+    \node[box] (plan) at (6.6,-1.7) {Planifier};
+    \node[box] (approve) at (3.3,-1.7) {Approuver};
+    \node[box] (audit) at (0,-1.7) {Auditer};
+    \node[amberbox] (dashboard) at (0,-3.4) {Tableau de bord};
+
+    \draw[arrow] (collect) -- (clean);
+    \draw[arrow] (clean) -- (detect);
+    \draw[arrow] (detect) -- (localise);
+    \draw[arrow] (localise) -- (risk);
+    \draw[arrow] (risk) -- (plan);
+    \draw[arrow] (plan) -- (approve);
+    \draw[arrow] (approve) -- (audit);
+    \draw[arrow] (audit) -- (dashboard);
+  \end{tikzpicture}%
+  }
+  \vspace{0.15cm}
+  \begin{itemize}\small
+    \item Les deux infrastructures alimentent la même boucle : réseau d'eau (20 capteurs) et pont (11 capteurs).
+    \item Patrons \textbf{Facade}, \textbf{Strategy}, \textbf{Repository}, \textbf{Config} et \textbf{Audit}.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Réseau d'eau}
+\begin{frame}{Réseau d'eau : détecter et localiser}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Détection}
+        \begin{itemize}
+          \item Valeur normale pour le même jour (semaine/week-end) et le même créneau de 15 min.
+          \item $z = \dfrac{x - \text{valeur normale}}{\text{écart normal}}$.
+          \item \textbf{Rapide :} 2 mesures consécutives au-dessus du seuil.
+          \item \textbf{Nuit :} moyenne journalière sur 02:00--04:00.
+          \item Fusionner les alarmes proches en incidents (fenêtre 24 h).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Localisation}
+        \begin{itemize}
+          \item Chaque conduite a une empreinte de pression attendue.
+          \item Comparer attendu et observé par corrélation.
+          \item Ajouter l'indice acoustique.
+          \item Top 3 conduites avec un score softmax.
+          \item Alarme incertaine $\rightarrow$ lever acoustique peu coûteux, pas de terrassement.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Réseau d'eau : risque et planification}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Risque}
+        \[
+          \text{Risque} = 100 \times \text{vraisemblance} \times \text{conséquence}
+        \]
+        \begin{itemize}
+          \item Conséquence = importance de l'ouvrage + exposition SIG.
+          \item Couches SIG : hôpital, écoles, axe principal.
+          \item Niveaux : critique, élevé, moyen, faible.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Planification}
+        \begin{itemize}
+          \item Critique/élevé $\rightarrow$ intervention d'urgence.
+          \item Autres tâches $\rightarrow$ planning hebdomadaire.
+          \item EDF respecte échéances et heures ouvrées.
+          \item Tournées Dijkstra sur le graphe.
+          \item 2 équipes, 15 tâches planifiées ; toutes les échéances respectées.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Pont}
+\begin{frame}{Pont : retirer d'abord l'effet thermique}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]
+        \draw[->, thick] (0,0) -- (6.2,0) node[right] {\scriptsize température};
+        \draw[->, thick] (0,0) -- (0,3.4) node[above] {\scriptsize capteur};
+        \draw[very thick, navy] (0.4,0.8) -- (5.6,2.7);
+        \node[navy, font=\scriptsize] at (4.8,2.15) {normal};
+        \foreach \x/\y in {0.9/1.15, 1.4/1.1, 1.9/1.45, 2.4/1.5, 2.9/1.9, 3.4/1.85, 3.9/2.3, 4.4/2.25, 4.9/2.65} {
+          \fill[navy] (\x,\y) circle (1.4pt);
+        }
+        \fill[amber] (3.0,2.65) circle (2.2pt);
+        \draw[amber, dashed] (3.0,1.97) -- (3.0,2.65);
+        \node[amber, font=\scriptsize, align=left] at (4.3,3.15) {résidu $\rightarrow$ score z};
+      \end{tikzpicture}
+
+      \vspace{0.1cm}
+      \[
+        \text{capteur} \approx a + b \times \text{température}
+      \]
+      \begin{itemize}\small
+        \item Apprendre $a,b$ sur la période normale.
+        \item Une fissure ou un tassement crée un résidu.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{exampleblock}{Résultats du pont}
+        \begin{itemize}
+          \item Fissure travée 2 : détectée en 4 jours.
+          \item Tassement pile 2 : détecté en 1,5 heure.
+          \item Camion lourd : correctement ignoré.
+          \item 2 incidents, 4 tâches pont, chronologie du risque.
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{0.1cm}
+      \begin{block}{Pourquoi c'est important}
+        Un signal de déformation brut est dominé par la température. Le résidu révèle
+        un dommage qui resterait caché.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Apprentissage automatique}
+\begin{frame}{Apprentissage automatique : une couche de confirmation}
+  \begin{itemize}
+    \item \textbf{Isolation Forest}, 62 variables, 200 arbres, contamination 0,5 \%.
+    \item Entraîné uniquement sur la période normale : \textbf{avant le 11 mars 2026}.
+    \item Sortie normalisée en score de type z ; seuil d'alarme 4,0.
+    \item \textbf{Règle clé :} les alarmes ML sont gardées seulement à moins de 2 h d'une alarme statistique.
+    \item Les incidents sont construits à partir des alarmes statistiques uniquement.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \centering
+  \resizebox{0.90\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=7mm and 11mm,
+    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=31mm,
+                minimum height=10mm, align=center, font=\scriptsize\bfseries},
+    okbox/.style={draw=teal, fill=softgreen, rounded corners=1.8mm, minimum width=31mm,
+                  minimum height=10mm, align=center, font=\scriptsize\bfseries},
+    badbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=31mm,
+                   minimum height=10mm, align=center, font=\scriptsize\bfseries},
+    arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy},
+    dasharrow/.style={-{Latex[length=2.0mm]}, thick, dashed, draw=amber}
+  ]
+    \node[box] (stat) {Alarmes statistiques};
+    \node[box, below=10mm of stat] (ml) {Alarmes Isolation Forest};
+    \node[okbox, right=24mm of $(stat)!0.5!(ml)$] (gate) {À moins de 2 h ?};
+    \node[okbox, right=12mm of gate] (score) {Incident + \code{ml\_score}};
+    \node[badbox, below=4mm of gate] (drop) {Alarme ML écartée};
+    \draw[arrow] (stat) -- (gate);
+    \draw[arrow] (ml) -- (gate);
+    \draw[arrow] (gate) -- node[above, font=\tiny] {oui} (score);
+    \draw[dasharrow] (gate) -- node[right, font=\tiny] {non} (drop);
+  \end{tikzpicture}%
+  }
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Résultats}
+\begin{frame}{Résultats à présenter}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Réseau d'eau}
+        \begin{tabular}{@{}lr@{}}
+          \toprule
+          Métrique & Résultat \\
+          \midrule
+          Fuites réelles détectées & 3 / 3 \\
+          Vraie conduite classée n°1 & 3 / 3 \\
+          Délai rupture & 15 min \\
+          Délai fuite lente & 4 j 4 h \\
+          Fausses alarmes & 1 \\
+          Échéances d'urgence & toutes tenues \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{exampleblock}{Pont et ingénierie}
+        \begin{itemize}
+          \item Fissure : 4 jours.
+          \item Tassement pile : 1,5 h.
+          \item Camion : ignoré.
+          \item 26 alarmes ML, 0 incident ML seul.
+          \item 45 / 45 tests.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.25cm}
+  \begin{alertblock}{Résultat honnête sur le ML}
+    L2 (statistique seule) et L3 (statistique + ML) détectent les mêmes 3 fuites et gardent
+    la même fausse alarme. Le ML ajoute un score de confiance multivarié, pas du rappel.
+  \end{alertblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Ingénierie}
+\begin{frame}{Ingénierie : sûr et reproductible}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Données et modèles}
+        \begin{itemize}
+          \item \textbf{DVC} : versionnement des données, étape d'évaluation reproductible.
+          \item \textbf{MLflow} : run, métriques, modèle enregistré.
+          \item \textbf{Fiche modèle} : limites et usage sûr.
+        \end{itemize}
+      \end{block}
+      \begin{block}{Garde-fous}
+        \begin{itemize}
+          \item Exécution à blanc par défaut.
+          \item Approbation nominative avant intervention.
+          \item Journal d'audit JSONL en ajout seul.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Livraison}
+        \begin{itemize}
+          \item Image Docker avec health check.
+          \item CI GitHub Actions.
+          \item 45 tests automatisés.
+          \item Ruff et mypy propres.
+          \item Rapport 6 pages + annexes 2 pages.
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{0.1cm}
+      \begin{block}{Esprit une commande}
+        \code{dvc pull} $\rightarrow$ \code{pytest} $\rightarrow$ \code{streamlit run app/Home.py}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Démo}
+\begin{frame}{Démo live : parcours en 12 minutes}
+  \begin{table}
+    \small
+    \begin{tabularx}{\textwidth}{@{}p{0.11\textwidth} p{0.24\textwidth} X@{}}
+      \toprule
+      Temps & Écran & À montrer \\
+      \midrule
+      0:00 & Ouverture & Rejouer les données comme si nous étions le 30 avril. \\
+      1:00 & Accueil & Vue d'ensemble et curseur de rejeu. \\
+      2:00 & Incidents & I01 : 15 min, capteurs, top 3, risque critique. \\
+      4:00 & Plan & Intervention urgente, Gantt, tournées, formulaire d'approbation. \\
+      6:00 & Capteurs & S05 gelé, batterie A07, tâches de maintenance. \\
+      7:00 & Pont & BI1 fissure, BI2 tassement, camion ignoré, chronologie du risque. \\
+      9:00 & Modèle & Score ML, 26 alarmes, comparaison L2 vs L3. \\
+      11:00 & CLI / audit & Exécution à blanc, approbation, ligne du journal d'audit. \\
+      11:30 & Clôture & L'agent propose ; l'humain approuve. \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Limites et conclusion}
+\begin{frame}{Limites et perspective}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Limites honnêtes}
+        \begin{itemize}
+          \item Données simulées, pas de données terrain.
+          \item Modèle du pont linéaire en température.
+          \item Le ML confirme seulement ; pas de gain de rappel ici.
+          \item Planificateur glouton, pas optimal.
+          \item Remote DVC local et journal d'audit local.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Étapes suivantes}
+        \begin{itemize}
+          \item Données réelles : BattLeDIM, Z24.
+          \item Détection de dérive et réentraînement.
+          \item Modèle hydraulique EPANET.
+          \item Tournées OR-Tools.
+          \item Plus tard : deep learning sur acoustique et images.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Conclusion}
+  \begin{center}
+    \Large\bfseries\color{navy}
+    Des mesures IoT brutes à un plan d'inspection sûr, explicable et reproductible.
+  \end{center}
+
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Détecter}
+        Base statistique + confirmation Isolation Forest.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Décider}
+        Localiser, évaluer le risque, planifier équipes et tournées.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Contrôler}
+        Approbation humaine, audit, DVC, MLflow, tests.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.4cm}
+  \begin{center}
+    \large Merci --- questions ?
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\appendix
+\begin{frame}{Réserve : quatre questions probables}
+  \begin{description}
+    \item[Pourquoi pas du deep learning ?] Pas d'historique de pannes étiqueté ; besoin de décisions explicables.
+    \item[Pourquoi pas de gain de rappel ML ?] Les fuites sont déjà visibles dans les statistiques univariées ; le ML ajoute une confiance multivariée.
+    \item[Pourquoi une approbation humaine ?] Une intervention terrain a des conséquences de sécurité et juridiques ; l'agent propose, un humain nommé approuve.
+    \item[Plus grande limite ?] Données simulées, modèle du pont simplifié et planificateur glouton.
+  \end{description}
+\end{frame}
+
+\begin{frame}[fragile]{Réserve : commandes utiles}
+  \begin{lstlisting}
+dvc pull
+python -m pytest
+streamlit run app/Home.py
+python -m infrasentinel --approve --reviewer "Votre Nom"
+python scripts/train_ml.py
+mlflow ui --backend-store-uri file:./mlruns
+dvc repro
+  \end{lstlisting}
+\end{frame}
+
+\end{document}
