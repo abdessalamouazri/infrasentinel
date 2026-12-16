@@ -1,0 +1,734 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.1cm,top=2.3cm,bottom=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+\definecolor{navy}{HTML}{123B5D}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{softblue}{HTML}{EDF4FA}
+\definecolor{softgreen}{HTML}{ECFDF5}
+\definecolor{softred}{HTML}{FEF2F2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  pdftitle={InfraSentinel - Presentation Guide},
+  pdfauthor={Abdessalam OUAZRI and Mouad BERRAMI}
+}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{teal}}{\thesubsubsection}{0.4em}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\captionsetup{font=small,labelfont={bf,color=navy}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{black!3},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softblue,
+  colframe=navy,
+  boxrule=0.7pt,
+  arc=1.5mm,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+\newtcolorbox{warnbox}[1][]{
+  colback=softred,
+  colframe=amber,
+  boxrule=0.7pt,
+  arc=1.5mm,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+\newtcolorbox{successbox}[1][]{
+  colback=softgreen,
+  colframe=teal,
+  boxrule=0.7pt,
+  arc=1.5mm,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm,
+  fonttitle=\bfseries,
+  title={#1}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}InfraSentinel}
+\fancyhead[R]{\small\color{navy}Presentation Guide}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% TITLE PAGE
+% ------------------------------------------------------------
+\begin{titlepage}
+\centering
+\thispagestyle{empty}
+
+{\color{navy}\rule{\textwidth}{2pt}}\\[1.2cm]
+
+{\Huge\bfseries\color{navy} InfraSentinel\par}
+\vspace{0.3cm}
+{\Large Agent de surveillance d'infrastructures (IoT)\par}
+\vspace{0.8cm}
+{\LARGE\bfseries Presentation Guide\par}
+\vspace{0.4cm}
+{\large Everything you need to present and defend the project\par}
+
+\vspace{1.3cm}
+
+\begin{tcolorbox}[colback=softblue,colframe=navy,width=0.88\textwidth,arc=2mm]
+\centering
+\textbf{Project \#39} \quad$\cdot$\quad \textbf{Group G1}\\[2mm]
+Abdessalam OUAZRI \quad$\cdot$\quad Mouad BERRAMI\\[2mm]
+Module ``D\'eveloppement et d\'eploiement d'applications intelligentes''\\[2mm]
+15 December 2026
+\end{tcolorbox}
+
+\vspace{1.0cm}
+
+\begin{minipage}{0.86\textwidth}
+\centering
+\large
+\textit{``InfraSentinel is an IoT monitoring agent that turns raw sensor data from a water
+network and a bridge into a ranked, explained and approved inspection plan.''}
+\end{minipage}
+
+\vfill
+
+{\small Prepared for a 20-minute oral defence: 12 minutes of demo and 8 minutes of Q\&A.\par}
+{\small If you only have five minutes, read Sections~\ref{sec:pitch}, \ref{sec:results},
+\ref{sec:demo} and \ref{sec:qa}.\par}
+
+\vspace{0.6cm}
+{\color{navy}\rule{\textwidth}{2pt}}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------
+\section{The project in one sentence}
+\label{sec:pitch}
+% ------------------------------------------------------------
+
+\begin{keybox}[Say this first]
+\textbf{InfraSentinel is an IoT monitoring agent that turns raw sensor data from a water
+network and a bridge into a ranked, explained and approved inspection plan.}
+\end{keybox}
+
+It answers four questions automatically:
+
+\begin{enumerate}
+  \item \textbf{Is something wrong?} --- detect unusual behaviour.
+  \item \textbf{Where is it?} --- localise the probable pipe or bridge component.
+  \item \textbf{How dangerous is it?} --- evaluate risk with likelihood, consequence and GIS.
+  \item \textbf{Who should go, and when?} --- plan a field intervention and a weekly route.
+\end{enumerate}
+
+\begin{keybox}[Opening script --- 30 seconds]
+``Every day, infrastructure is inspected on a calendar: every pipe, every bridge pier,
+every few years, whether there is a problem or not. Leaks are found late, cracks are seen
+at the next visual inspection, and teams spend time where nothing is wrong. We built an
+agent that uses sensor data to decide where inspection is actually needed.''
+\end{keybox}
+
+% ------------------------------------------------------------
+\section{The problem}
+% ------------------------------------------------------------
+
+Today, water utilities and bridge owners inspect on a calendar. Leaks are discovered when
+water reaches the street. Cracks are discovered at the next visual inspection. Repairs are
+more expensive, and some failures become dangerous.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth} X X@{}}
+\toprule
+ & \textbf{Today} & \textbf{With InfraSentinel} \\
+\midrule
+Trigger & Calendar & Data \\
+Coverage & Inspect everything blindly & Inspect where the data says it matters \\
+Leak detection & Days, sometimes weeks & 15 minutes for a burst \\
+Bridge crack & Next visual inspection & Followed day by day \\
+Decision & Implicit, hard to audit & Ranked, explained, approved and logged \\
+\bottomrule
+\end{tabularx}
+\caption{From calendar-based inspection to data-driven inspection.}
+\end{table}
+
+\begin{warnbox}[The question of the project]
+From measurements sent every 15 minutes by LoRaWAN sensors, how can an agent
+\textbf{detect}, \textbf{localise}, \textbf{evaluate the risk} and \textbf{plan an
+inspection} early enough --- without inspecting everything blindly?
+\end{warnbox}
+
+% ------------------------------------------------------------
+\section{Overall architecture}
+% ------------------------------------------------------------
+
+The same loop runs on both infrastructures. The water network uses flow, pressure and
+acoustic sensors. The bridge uses strain, crack, tilt, temperature and vibration sensors.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=6mm and 8mm,
+  box/.style={draw=navy, fill=softblue, rounded corners=2mm, minimum width=23mm,
+              minimum height=11mm, align=center, font=\small\bfseries},
+  dashbox/.style={draw=teal, fill=softgreen, rounded corners=2mm, minimum width=23mm,
+                  minimum height=11mm, align=center, font=\small},
+  dashnode/.style={draw=amber, fill=softred, rounded corners=2mm, minimum width=23mm,
+                   minimum height=11mm, align=center, font=\small\bfseries},
+  arrow/.style={-{Latex[length=2.4mm]}, thick, draw=navy},
+  dasharrow/.style={-{Latex[length=2.2mm]}, thick, dashed, draw=amber}
+]
+  \node[box] (collect) {Collect};
+  \node[box, right=of collect] (clean) {Clean};
+  \node[box, right=of clean] (detect) {Detect};
+  \node[box, right=of detect] (localise) {Localise};
+
+  \node[box, below=14mm of localise] (risk) {Evaluate risk};
+  \node[box, left=of risk] (plan) {Plan};
+  \node[box, left=of plan] (approve) {Approve};
+  \node[box, left=of approve] (audit) {Audit};
+  \node[dashnode, below=13mm of audit] (dashboard) {Dashboard};
+
+  \draw[arrow] (collect) -- (clean);
+  \draw[arrow] (clean) -- (detect);
+  \draw[arrow] (detect) -- (localise);
+  \draw[arrow] (localise) -- (risk);
+  \draw[arrow] (risk) -- (plan);
+  \draw[arrow] (plan) -- (approve);
+  \draw[arrow] (approve) -- (audit);
+  \draw[arrow] (audit) -- (dashboard);
+
+  \node[dashbox, below=10mm of clean] (health) {Sensor health};
+  \draw[dasharrow] (clean) -- (health);
+  \draw[dasharrow] (health) -| (plan);
+\end{tikzpicture}%
+}
+\caption{Main agent loop. The dashed branch is sensor health, which feeds maintenance jobs.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth} p{0.46\textwidth} X@{}}
+\toprule
+\textbf{Step} & \textbf{What it does} & \textbf{Method} \\
+\midrule
+Collect & Reads sensor messages & Simulated LoRaWAN data \\
+Clean & Removes duplicates, impossible values, gaps, frozen sensors & Quality rules and interpolation \\
+Detect & Finds unusual behaviour & Statistical z-score + Isolation Forest confirmation \\
+Localise & Finds the probable pipe or component & Graph fingerprints + acoustic evidence \\
+Risk & Measures danger & Likelihood $\times$ consequence + GIS exposure \\
+Plan & Sends the right team at the right time & Deadlines + EDF scheduling + Dijkstra routes \\
+Approve & Human validation before field action & Named reviewer + audit log \\
+Dashboard & Makes everything visible & Streamlit, six pages \\
+\bottomrule
+\end{tabularx}
+\caption{The eight steps of the agent.}
+\end{table}
+
+\subsection{Design patterns used}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth} p{0.34\textwidth} X@{}}
+\toprule
+\textbf{Pattern} & \textbf{Where} & \textbf{Why} \\
+\midrule
+Facade & \code{run\_agent()} & One entry point for CLI, app, tests and DVC. \\
+Strategy & \code{DETECTORS} & Adding a detector is adding one function. \\
+Repository & \code{CsvRepository} & CSV today, database or LoRaWAN tomorrow. \\
+Config object & \code{Settings} & Every threshold in one place. \\
+Audit / human gate & \code{AuditLog} & The agent proposes; a human approves. \\
+\bottomrule
+\end{tabularx}
+\caption{Simple design patterns, one per responsibility.}
+\end{table}
+
+% ------------------------------------------------------------
+\section{What we built}
+% ------------------------------------------------------------
+
+\subsection{Water network}
+
+\begin{itemize}
+  \item 20 sensors, 31 pipes, 20 nodes.
+  \item 112{,}612 raw readings over about two months, from end of February to end of April 2026.
+  \item Simulated leaks, sensor faults, battery failures and weak signals.
+  \item Cleaning and sensor-health tracking.
+  \item Detection of sudden and slow leaks.
+  \item Top-3 pipe localisation.
+  \item Risk scoring with hospitals, schools and main roads.
+  \item Weekly inspection plan for two teams.
+\end{itemize}
+
+\subsection{Bridge}
+
+\begin{itemize}
+  \item 11 sensors: strain, crack, tilt, temperature and vibration.
+  \item Thermal compensation: each structural sensor is regressed against deck temperature.
+  \item Detection of:
+  \begin{itemize}
+    \item crack growth in span 2;
+    \item pier 2 settlement;
+    \item a heavy truck, correctly ignored as a transient event.
+  \end{itemize}
+  \item 2{,}928 timestamps over the bridge campaign.
+  \item Bridge incidents, risk timeline and intervention jobs.
+\end{itemize}
+
+\subsection{Machine learning}
+
+The cadrage required ML, so we added an \textbf{Isolation Forest} as a confirmation layer.
+
+\begin{itemize}
+  \item 62 features: sensor z-scores, 1-hour and 6-hour rolling means, maximum anomaly, missing sensors.
+  \item 200 trees, contamination 0.5\%.
+  \item Trained only on the normal period, \textbf{before 11 March 2026}.
+  \item Output normalised to a z-like score; alarm threshold 4.0.
+  \item Its alarms are kept only within 2 hours of a statistical alarm.
+  \item Incidents are built from statistical alarms only.
+  \item The model adds an \code{ml\_score} confidence signal.
+\end{itemize}
+
+\begin{warnbox}[The key ML design choice]
+\textbf{The ML model never creates an incident alone.}
+It confirms a statistical alarm. This gives a multivariate second opinion without
+sacrificing explainability, safety or the audit trail.
+\end{warnbox}
+
+\subsection{Engineering and deployment}
+
+\begin{itemize}
+  \item CLI: \code{python -m infrasentinel}.
+  \item Dry run by default.
+  \item Human approval with \code{--approve --reviewer "Name"}.
+  \item Append-only JSONL audit log.
+  \item DVC for data versioning and reproducible evaluation.
+  \item MLflow for the training run, metrics and model registry.
+  \item Dockerfile with a health check.
+  \item GitHub Actions CI.
+  \item 45 automated tests.
+  \item Ruff and mypy clean.
+  \item 6-page report + 2-page appendices.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Results to present}
+\label{sec:results}
+% ------------------------------------------------------------
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.55\textwidth} X@{}}
+\toprule
+\textbf{Indicator} & \textbf{Result} \\
+\midrule
+Real leaks detected & \textbf{3 / 3} \\
+True pipe ranked \#1 & \textbf{3 / 3} \\
+Burst detection delay & \textbf{15 minutes} \\
+Slow leak detection delay & \textbf{4 days 4 hours} \\
+False alarms & \textbf{1} \\
+Emergency deadlines met & \textbf{All} \\
+Bridge crack & \textbf{Detected in 4 days} \\
+Bridge pier settlement & \textbf{Detected in 1.5 hours} \\
+Heavy truck & \textbf{Correctly ignored} \\
+ML alarms & \textbf{26}, all near a statistical alarm \\
+ML-only incidents & \textbf{0} \\
+Tests & \textbf{45 / 45} \\
+\bottomrule
+\end{tabularx}
+\caption{Headline results on the simulated dataset.}
+\end{table}
+
+The single false alarm is pipe P26, risk 12.9, level medium. It is handled by a cheap
+acoustic survey, not by digging.
+
+\subsection{The honest ML result}
+
+\begin{center}
+\begin{tabularx}{0.9\textwidth}{@{}p{0.22\textwidth} X@{}}
+\toprule
+\textbf{Version} & \textbf{What it uses} \\
+\midrule
+L2 & Statistical only \\
+L3 & Statistical + ML confirmation \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+L2 and L3 detect the same 3 leaks and keep the same 1 false alarm. So the ML does
+\textbf{not} improve recall on this dataset. That is normal: the leaks are already visible
+in univariate statistics.
+
+The ML adds:
+\begin{itemize}
+  \item a multivariate confidence score;
+  \item a second opinion when several sensors drift together;
+  \item a foundation for future labelled data.
+\end{itemize}
+
+\begin{keybox}[Say this if asked about the ML]
+``We did not add machine learning to inflate the numbers. We added it as a multivariate
+confirmation layer. On this simulated dataset it does not improve recall, and we report
+that honestly. Its value is confidence and a path toward richer real data.''
+\end{keybox}
+
+% ------------------------------------------------------------
+\section{How to explain the key methods}
+% ------------------------------------------------------------
+
+\subsection{Detection}
+
+For each sensor, we learn what is normal for the same weekday/weekend and 15-minute slot.
+Then we compute a z-score:
+
+\begin{center}
+\large
+$z = \dfrac{x - \text{normal value}}{\text{normal deviation}}$
+\end{center}
+
+It answers: ``How many normal deviations away is this value?''
+
+\begin{itemize}
+  \item \textbf{Fast detector:} 2 consecutive readings above the threshold.
+  \item \textbf{Night detector:} compares the daily mean on the 02:00--04:00 window,
+  when water usage is low.
+  \item Nearby alarms are merged into one incident.
+\end{itemize}
+
+\subsection{Localisation}
+
+Each pipe has an expected pressure fingerprint. We compare the observed fingerprint with
+the expected ones using correlation, add acoustic evidence, and rank the top 3 pipes.
+
+\subsection{Risk}
+
+\begin{center}
+\large
+$\text{Risk} = 100 \times \text{likelihood} \times \text{consequence}$
+\end{center}
+
+Consequence includes infrastructure importance and GIS exposure: hospital, schools,
+main road.
+
+\subsection{Planning}
+
+\begin{itemize}
+  \item Critical and high incidents become emergencies.
+  \item Other jobs are scheduled in the week.
+  \item EDF respects deadlines and working hours.
+  \item Dijkstra computes routes on the network graph.
+\end{itemize}
+
+\subsection{Isolation Forest}
+
+Imagine normal data as a cloud of points. The Isolation Forest isolates unusual points
+with random cuts. Points that are easy to isolate are anomalies. It is trained only on
+normal data, so it does not need labels.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 12mm,
+  box/.style={draw=navy, fill=softblue, rounded corners=2mm, minimum width=31mm,
+              minimum height=11mm, align=center, font=\small\bfseries},
+  okbox/.style={draw=teal, fill=softgreen, rounded corners=2mm, minimum width=31mm,
+                minimum height=11mm, align=center, font=\small\bfseries},
+  badbox/.style={draw=amber, fill=softred, rounded corners=2mm, minimum width=31mm,
+                 minimum height=11mm, align=center, font=\small\bfseries},
+  arrow/.style={-{Latex[length=2.4mm]}, thick, draw=navy},
+  dasharrow/.style={-{Latex[length=2.2mm]}, thick, dashed, draw=amber}
+]
+  \node[box] (stat) {Statistical alarms};
+  \node[box, below=12mm of stat] (ml) {Isolation Forest alarms};
+  \node[okbox, right=28mm of $(stat)!0.5!(ml)$] (gate) {Within 2 hours?};
+  \node[okbox, right=14mm of gate] (score) {Incident + \code{ml\_score}};
+  \node[badbox, below=14mm of gate] (drop) {ML alarm discarded};
+  \node[badbox, right=14mm of drop] (none) {No incident};
+
+  \draw[arrow] (stat) -- (gate);
+  \draw[arrow] (ml) -- (gate);
+  \draw[arrow] (gate) -- node[above, font=\scriptsize] {yes} (score);
+  \draw[dasharrow] (gate) -- node[right, font=\scriptsize] {no} (drop);
+  \draw[dasharrow] (drop) -- (none);
+\end{tikzpicture}
+\caption{The ML confirmation gate. Incidents are built from statistical alarms only.}
+\label{fig:mlgate}
+\end{figure}
+
+\subsection{Bridge}
+
+The bridge moves with temperature. We learn the normal relationship:
+
+\begin{center}
+\large
+$\text{sensor value} \approx a + b \times \text{temperature}$
+\end{center}
+
+Then we look at the residual. A crack or settlement creates a residual that does not
+follow temperature.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[->, thick] (0,0) -- (6.5,0) node[right] {\small temperature};
+  \draw[->, thick] (0,0) -- (0,3.7) node[above] {\small sensor value};
+  \draw[very thick, navy] (0.4,0.8) -- (5.8,2.9);
+  \node[navy, font=\small] at (5.2,2.35) {normal thermal response};
+  \foreach \x/\y in {0.9/1.2, 1.4/1.15, 1.9/1.55, 2.4/1.55, 2.9/2.0, 3.4/1.95, 3.9/2.4, 4.4/2.35, 4.9/2.8} {
+    \fill[navy] (\x,\y) circle (1.4pt);
+  }
+  \fill[amber] (3.0,2.75) circle (2.2pt);
+  \draw[amber, dashed] (3.0,2.03) -- (3.0,2.75);
+  \node[amber, font=\small, align=left] at (4.2,3.25) {residual $\rightarrow$ z-score};
+\end{tikzpicture}
+\caption{Thermal compensation: we detect what does not follow temperature.}
+\label{fig:bridge}
+\end{figure}
+
+% ------------------------------------------------------------
+\section{Demo script for tomorrow --- 12 minutes}
+\label{sec:demo}
+% ------------------------------------------------------------
+
+\subsection{Before the demo}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!25,title={Commands to run before the jury arrives}]
+\begin{lstlisting}
+cd /home/m0-obe/Desktop/IADEV/infrasentinel
+dvc pull
+python -m pytest
+streamlit run app/Home.py
+\end{lstlisting}
+\end{tcolorbox}
+
+Have a backup video or screenshots in case the live demo fails.
+
+\subsection{Demo sequence}
+
+\begin{longtable}{@{}p{0.10\textwidth} p{0.27\textwidth} p{0.56\textwidth}@{}}
+\toprule
+\textbf{Time} & \textbf{Screen} & \textbf{What to do and say} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Time} & \textbf{Screen} & \textbf{What to do and say} \\
+\midrule
+\endhead
+0:00 & Opening & ``Every day, infrastructure is inspected on a calendar. We built an agent that uses sensor data to decide where inspection is actually needed.'' \\
+1:00 & Home page & Show the overview. Move the replay slider to 30 April. Say: ``The agent analyses only what was known at that date.'' \\
+2:00 & Incidents & Open incident I01. Show the 15-minute detection, sensors, top-3 pipes, critical risk 70 and action. Mention I04: one false alarm, medium risk, acoustic survey. \\
+4:00 & Plan & Show emergency dispatch, weekly Gantt and routes. Use the approval form with a name. Say: ``The agent never sends a team alone; a human approves.'' \\
+6:00 & Sensors & Show S05 frozen sensor and A07 battery. Explain that sensor health becomes maintenance work. \\
+7:00 & Bridge & Show the bridge map, BI1 crack and BI2 pier settlement. Show the risk timeline. Explain that the truck was ignored. \\
+9:00 & Model & Show the ML suspicion curve and the L2 vs L3 comparison. Say: ``ML confirms, but does not create incidents.'' \\
+11:00 & CLI / audit & Run the approval command. Show the dry run or approval message and the audit log line. \\
+11:30 & Closing & ``InfraSentinel is not just a leak detector. It is an explainable decision loop: detect, localise, prioritise, plan, approve and audit.'' \\
+\bottomrule
+\caption{12-minute live demo sequence.}
+\end{longtable}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!25,title={Optional CLI demonstration}]
+\begin{lstlisting}
+python -m infrasentinel --approve --reviewer "Your Name"
+\end{lstlisting}
+\end{tcolorbox}
+
+% ------------------------------------------------------------
+\section{Suggested slide structure}
+% ------------------------------------------------------------
+
+\begin{longtable}{@{}p{0.06\textwidth} p{0.30\textwidth} p{0.57\textwidth}@{}}
+\toprule
+\textbf{\#} & \textbf{Slide} & \textbf{Content} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Slide} & \textbf{Content} \\
+\midrule
+\endhead
+1 & Title & InfraSentinel, team, problem. \\
+2 & Problem & Calendar-based inspection vs data-driven inspection. \\
+3 & Architecture & The eight-step loop (Figure~\ref{fig:architecture}). \\
+4 & Water network & Detection, localisation, risk, planning. \\
+5 & Bridge & Thermal compensation, crack, settlement, truck. \\
+6 & Machine learning & Isolation Forest + confirmation gate (Figure~\ref{fig:mlgate}). \\
+7 & Results & 3/3 leaks, 1 false alarm, bridge results. \\
+8 & Engineering & DVC, MLflow, audit, Docker, CI, tests. \\
+9 & Limits and future work & Simulated data, bridge model, greedy planner. \\
+10 & Conclusion & The closing statement. \\
+\bottomrule
+\caption{Ten-slide story for the oral defence.}
+\end{longtable}
+
+% ------------------------------------------------------------
+\section{Q\&A cheat sheet}
+\label{sec:qa}
+% ------------------------------------------------------------
+
+\begin{longtable}{@{}p{0.31\textwidth} p{0.64\textwidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Short answer} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Question} & \textbf{Short answer} \\
+\midrule
+\endhead
+Why not deep learning? & No labelled failure history. We need explainable decisions. Statistics first, ML as confirmation. \\
+Why Isolation Forest? & Unsupervised, works with little labelled data, fast, and easy to explain as a multivariate anomaly detector. \\
+Why doesn't ML create incidents? & Safety and explainability. A statistical alarm must exist nearby. The ML confirms; it does not decide alone. \\
+How do you avoid data leakage? & The ML model is trained only before 11 March 2026. Events after that are used only for evaluation. \\
+Why is there a false alarm? & One incident on P26, medium risk. It is ranked last and triggers an acoustic survey, not excavation. That is the correct operational behaviour. \\
+What happens if a sensor fails? & Sensor health detects frozen sensors, weak signal and low battery. These become maintenance jobs. \\
+Why DVC and MLflow? & DVC versions data and reproduces evaluation. MLflow versions training runs and the model. \\
+Why human approval? & Field action has safety and legal consequences. The agent proposes; a named human approves; the decision is logged. \\
+What is the biggest limitation? & Simulated data. The bridge model is also simplified, and the planner is greedy rather than optimal. \\
+What would you do next? & Validate on real data, add drift detection and retraining, improve bridge features, and optimise routing with OR-Tools. \\
+\bottomrule
+\caption{Ten questions you are likely to receive.}
+\end{longtable}
+
+% ------------------------------------------------------------
+\section{Closing statement}
+% ------------------------------------------------------------
+
+\begin{keybox}[Say this at the end]
+``InfraSentinel shows that we can go from raw IoT measurements to a safe, explainable and
+reproducible inspection plan. The statistical layer detects, the ML layer confirms, the
+bridge layer monitors structures, and the audit layer keeps humans in control.''
+\end{keybox}
+
+% ------------------------------------------------------------
+\appendix
+\section{Repository state and useful commands}
+% ------------------------------------------------------------
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth} X@{}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Branch & \code{main} \\
+Final commit & \code{512dd0a} \\
+History & 24 commits, balanced 12 / 12 between the two authors \\
+Tests & 45 passing \\
+Lint / types & Ruff and mypy clean \\
+Data pipeline & DVC clean and reproducible \\
+Container & Docker image built, health check verified \\
+Report & 6 pages + 2 pages of appendices \\
+\bottomrule
+\end{tabularx}
+\caption{Final repository state.}
+\end{table}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!25,title={Useful commands}]
+\begin{lstlisting}
+# Restore data and results
+dvc pull
+
+# Run the test suite
+python -m pytest
+
+# Run the agent in the terminal
+python -m infrasentinel
+
+# Approve a run with a named reviewer
+python -m infrasentinel --approve --reviewer "Your Name"
+
+# Train the ML model and log the MLflow run
+python scripts/train_ml.py
+mlflow ui --backend-store-uri file:./mlruns
+
+# Reproduce the evaluation
+dvc repro
+
+# Run the dashboard
+streamlit run app/Home.py
+
+# Build and run with Docker
+dvc pull
+docker build -t infrasentinel .
+docker run --rm -p 8501:8501 infrasentinel
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{One-page memory sheet}
+% ------------------------------------------------------------
+
+\begin{keybox}[If you remember only this]
+\begin{itemize}
+  \item \textbf{Purpose:} turn raw IoT data into a ranked, explained and approved inspection plan.
+  \item \textbf{Loop:} collect, clean, detect, localise, risk, plan, approve, audit, dashboard.
+  \item \textbf{Water results:} 3/3 leaks, true pipe \#1, 15 min burst, 1 false alarm.
+  \item \textbf{Bridge results:} crack and settlement detected, heavy truck ignored.
+  \item \textbf{ML:} Isolation Forest confirms, never creates an incident alone. No recall gain on this dataset.
+  \item \textbf{Engineering:} DVC, MLflow, audit log, Docker, CI, 45 tests.
+  \item \textbf{Limits:} simulated data, simplified bridge, greedy planner.
+  \item \textbf{Next:} real data, drift detection, EPANET, OR-Tools.
+\end{itemize}
+\end{keybox}
+
+\end{document}
