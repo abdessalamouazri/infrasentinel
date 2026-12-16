@@ -8,7 +8,6 @@
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{listings}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
 
@@ -38,12 +37,10 @@
 \setbeamertemplate{blocks}[rounded][shadow=false]
 \setbeamertemplate{itemize items}[circle]
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setlength{\parskip}{2pt}
-
-\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{3pt}
 
 \title[InfraSentinel]{InfraSentinel}
-\subtitle{An IoT agent that turns sensor data into an inspection plan}
+\subtitle{A monitoring agent that turns water-network sensor readings into an explained and approved inspection plan}
 \author[G1]{Abdessalam OUAZRI \and Mouad BERRAMI}
 \institute[Project \#39]{Project \#39 -- Group G1\\Module ``D\'eveloppement et d\'eploiement d'applications intelligentes''}
 \date{15 December 2026}
@@ -56,198 +53,263 @@
   \vspace{-0.25cm}
   \begin{center}
     \footnotesize\color{navy}
-    Water network \quad$\cdot$\quad Detection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risk \quad$\cdot$\quad Planning \quad$\cdot$\quad Audit
+    Water network \quad$\cdot$\quad Detect \quad$\cdot$\quad Locate \quad$\cdot$\quad Assess risk \quad$\cdot$\quad Plan \quad$\cdot$\quad Approve and audit
   \end{center}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Problem}
-\begin{frame}{The problem: inspection on a calendar}
+\begin{frame}{Why water networks need better inspection}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Today}
-        \begin{itemize}\small
-          \item Inspect every pipe and pier on a schedule.
-          \item Leaks are found when water reaches the street.
-          \item Cracks are seen at the next visual inspection.
-          \item Teams spend time where nothing is wrong.
-        \end{itemize}
+      \begin{block}{The usual way}
+        \small
+        Water utilities usually inspect pipes on a fixed calendar. A leak is often
+        discovered only when water reaches the street. At that point, the repair is
+        expensive, traffic may be disrupted, and customers may lose water.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{With InfraSentinel}
-        \begin{itemize}\small
-          \item Use sensor data to decide where to inspect.
-          \item Detect a burst in 15 minutes.
-          \item Follow a slow leak over several days.
-          \item Rank, explain and audit every decision.
-        \end{itemize}
+      \begin{exampleblock}{Our approach}
+        \small
+        InfraSentinel reads the measurements sent by sensors placed on the network.
+        It detects unusual behaviour early, points to the most likely pipe, estimates
+        the impact, and prepares an inspection plan for the teams.
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.12cm}
-  \begin{alertblock}{The question}
+  \vspace{0.18cm}
+  \begin{alertblock}{The question behind the project}
     \small
-    From 15-minute LoRaWAN readings, how can an agent \textbf{detect}, \textbf{localise},
-    \textbf{score risk} and \textbf{plan an inspection} early --- without checking everything?
+    Using the data that a water network already collects, can we decide
+    \textbf{where to send a team first}, instead of checking every pipe on a calendar?
   \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{What the agent answers}
+\begin{frame}{What the agent does, in four simple questions}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{block}{1. Is something wrong?}
-        Statistical z-score + Isolation Forest confirmation.
+        \small
+        The agent compares each reading with what is normal for that sensor, that day
+        and that time of day.
       \end{block}
-      \begin{block}{2. Where is it?}
-        Graph fingerprints + acoustic evidence $\rightarrow$ top-3 pipes.
+      \begin{block}{2. Where is the problem?}
+        \small
+        It compares the changes seen on several sensors with the patterns expected for
+        each pipe, then ranks the three most likely pipes.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{3. How dangerous is it?}
-        Likelihood $\times$ consequence + GIS exposure.
+      \begin{block}{3. How serious is it?}
+        \small
+        It combines the size of the problem with the number of people and facilities
+        that would be affected.
       \end{block}
-      \begin{block}{4. Who goes, and when?}
-        Deadlines + EDF scheduling + Dijkstra routes.
+      \begin{block}{4. What should we do?}
+        \small
+        It proposes an urgent or weekly visit, prepares a route, and asks a named
+        person to approve the intervention.
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{exampleblock}{And before any field action}
-    The agent proposes; a named human approves; the decision is written to an audit log.
+  \vspace{0.18cm}
+  \begin{exampleblock}{In one sentence}
+    \small
+    The agent does the analysis; a human keeps the decision and the responsibility.
   \end{exampleblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Architecture}
-\begin{frame}{Overall architecture}
+\begin{frame}{How the pieces fit together}
   \centering
   \resizebox{0.96\textwidth}{!}{%
   \begin{tikzpicture}[
     box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=23mm,
                 minimum height=9mm, align=center, font=\scriptsize\bfseries},
-    amberbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=23mm,
-                     minimum height=9mm, align=center, font=\scriptsize\bfseries},
     arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy}
   ]
     \node[box] (collect) at (0,0) {Collect};
     \node[box] (clean) at (3.1,0) {Clean};
     \node[box] (detect) at (6.2,0) {Detect};
-    \node[box] (localise) at (9.3,0) {Localise};
-    \node[box] (risk) at (9.3,-1.7) {Evaluate risk};
+    \node[box] (locate) at (9.3,0) {Locate};
+    \node[box] (risk) at (9.3,-1.7) {Assess risk};
     \node[box] (plan) at (6.2,-1.7) {Plan};
     \node[box] (approve) at (3.1,-1.7) {Approve};
     \node[box] (audit) at (0,-1.7) {Audit};
-    \node[amberbox] (dashboard) at (0,-3.4) {Dashboard};
 
     \draw[arrow] (collect) -- (clean);
     \draw[arrow] (clean) -- (detect);
-    \draw[arrow] (detect) -- (localise);
-    \draw[arrow] (localise) -- (risk);
+    \draw[arrow] (detect) -- (locate);
+    \draw[arrow] (locate) -- (risk);
     \draw[arrow] (risk) -- (plan);
     \draw[arrow] (plan) -- (approve);
     \draw[arrow] (approve) -- (audit);
-    \draw[arrow] (audit) -- (dashboard);
   \end{tikzpicture}%
   }
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      New readings enter the same pipeline every time. Cleaning removes duplicates,
+      impossible values, missing periods and sensors that are stuck on one value.
+      Detection then looks for unusual behaviour.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      The rest of the pipeline locates the pipe, assesses the risk, plans the visit,
+      records the human approval, and writes the decision to an audit trail. The
+      dashboard only displays the result.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Detect and locate}
+\begin{frame}{How we detect a leak}
+  \small
+  For each sensor, we learn the usual value for each day type (weekday or weekend)
+  and each 15-minute slot. When a new reading arrives, we compare it with that usual
+  value and divide the difference by the normal variation. A score near zero is
+  normal; a high score means the reading is far from what we expect.
   \vspace{0.15cm}
-  \begin{itemize}\small
-    \item Water network: 20 sensors, 31 pipes, 20 nodes and 112,612 readings.
-    \item \textbf{Facade}, \textbf{Strategy}, \textbf{Repository}, \textbf{Config} and \textbf{Audit} patterns.
-  \end{itemize}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Fast watch: sudden bursts}
+        \small
+        A burst makes the pressure drop or the flow jump very quickly. To avoid
+        reacting to a single noisy reading, the agent waits for \textbf{two consecutive
+        abnormal readings} before raising an alarm.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Night watch: slow leaks}
+        \small
+        A slow leak can be hidden by daytime water use. The agent therefore also
+        compares the daily average between \textbf{2 and 4 a.m.}, when the network is
+        quiet and the leak is easier to see.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.15cm}
+  \begin{alertblock}{One incident, not dozens of alerts}
+    \small
+    Nearby alarms are grouped into a single incident, so the team receives one clear
+    case to examine instead of many separate messages.
+  \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
-\section{Water network}
-\begin{frame}{Water network: detect and localise}
+\begin{frame}{How we find the right pipe}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Detection}
-        \begin{itemize}
-          \item Normal value for the same weekday/weekend and 15-minute slot.
-          \item $z = \dfrac{x - \text{normal value}}{\text{normal deviation}}$.
-          \item \textbf{Fast:} 2 consecutive readings above threshold.
-          \item \textbf{Night:} daily mean on 02:00--04:00.
-          \item Merge nearby alarms into incidents (24 h window).
-        \end{itemize}
+      \begin{block}{Every pipe has a signature}
+        \small
+        When a leak appears, the sensors around it do not all react in the same way.
+        A pipe can therefore be described by the pattern of pressure changes it
+        should produce on its neighbours: its signature.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Localisation}
-        \begin{itemize}
-          \item Each pipe has an expected pressure fingerprint.
-          \item Compare expected vs observed by correlation.
-          \item Add acoustic evidence.
-          \item Top-3 pipes with a softmax score.
-          \item Uncertain alarm $\rightarrow$ cheap acoustic survey, not digging.
-        \end{itemize}
-      \end{block}
+      \begin{exampleblock}{Comparing patterns}
+        \small
+        When an incident is detected, the agent compares the changes actually observed
+        with the expected signature of every pipe. The closest matches rise to the top.
+        Nearby acoustic sensors add another clue: they can hear the noise of escaping
+        water.
+      \end{exampleblock}
     \end{column}
   \end{columns}
+
+  \vspace{0.25cm}
+  \begin{block}{The result shown to the team}
+    \small
+    The agent displays the \textbf{three most likely pipes}. If the evidence is weak,
+    it recommends a cheap acoustic check before opening the road. This is safer than
+    sending a digging crew to the wrong place.
+  \end{block}
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Water network: risk and planning}
+\begin{frame}{How serious is it, and who should go?}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Risk}
-        \[
-          \text{Risk} = 100 \times \text{likelihood} \times \text{consequence}
-        \]
-        \begin{itemize}
-          \item Consequence = infrastructure importance + GIS exposure.
-          \item GIS layers: hospital, schools, main road.
-          \item Levels: critical, high, medium, low.
-        \end{itemize}
+      \begin{block}{Assessing the risk}
+        \small
+        The agent multiplies two ideas: how likely the problem is to get worse, and
+        what would happen if it did. A leak near a hospital, a school or a main road
+        has a larger impact than a leak in an empty area. The result is a simple
+        level: low, medium, high or critical.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Planning}
-        \begin{itemize}
-          \item Critical/high $\rightarrow$ emergency dispatch.
-          \item Other jobs $\rightarrow$ weekly schedule.
-          \item EDF respects deadlines and working hours.
-          \item Dijkstra routes on the network graph.
-          \item 2 teams, 15 jobs planned; all deadlines met.
-        \end{itemize}
-      \end{block}
+      \begin{exampleblock}{Planning the work}
+        \small
+        Critical and high incidents become emergency jobs. Other jobs are placed in
+        the weekly schedule. The planner respects each job's deadline, the working
+        hours of the teams, and the travel time between sites. It uses the pipe map
+        to find short routes.
+      \end{exampleblock}
     \end{column}
   \end{columns}
+
+  \vspace{0.25cm}
+  \begin{alertblock}{A person always approves}
+    \small
+    The agent never sends a team by itself. A named person reviews the proposal and
+    approves it. The approval is written to an audit file, so the decision can be
+    explained later.
+  \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Machine learning}
-\begin{frame}{Machine learning: a confirmation layer}
-  \begin{itemize}
-    \item \textbf{Isolation Forest}, 62 features, 200 trees, contamination 0.5\%.
-    \item Trained only on the normal period: \textbf{before 11 March 2026}.
-    \item Output normalised to a z-like score; alarm threshold 4.0.
-    \item \textbf{Key rule:} ML alarms are kept only within 2 hours of a statistical alarm.
-    \item Incidents are built from statistical alarms only.
-  \end{itemize}
+\begin{frame}{Machine learning as a second opinion}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{A model that learns what normal looks like}
+        \small
+        The first detector is statistical and very transparent. We added an
+        \textbf{Isolation Forest} as a second opinion. Imagine that normal readings form
+        a cloud of points: the model learns the shape of that cloud and flags readings
+        that are easy to separate from it. It looks at 62 measurements at once.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Kept under strict control}
+        \small
+        The model is trained only on normal data from before 11 March 2026, so it does
+        not need examples of real leaks. Its alarm counts only if a statistical alarm
+        happened within two hours. It can never create an incident by itself. This
+        keeps the system safe and easy to explain.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 
-  \vspace{0.15cm}
+  \vspace{0.12cm}
   \centering
-  \resizebox{0.90\textwidth}{!}{%
+  \resizebox{0.86\textwidth}{!}{%
   \begin{tikzpicture}[
-    node distance=7mm and 11mm,
-    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=29mm,
+    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=35mm,
                 minimum height=10mm, align=center, font=\scriptsize\bfseries},
-    okbox/.style={draw=teal, fill=softgreen, rounded corners=1.8mm, minimum width=29mm,
+    okbox/.style={draw=teal, fill=softgreen, rounded corners=1.8mm, minimum width=35mm,
                   minimum height=10mm, align=center, font=\scriptsize\bfseries},
-    badbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=29mm,
+    badbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=35mm,
                    minimum height=10mm, align=center, font=\scriptsize\bfseries},
     arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy},
     dasharrow/.style={-{Latex[length=2.0mm]}, thick, dashed, draw=amber}
   ]
-    \node[box] (stat) {Statistical alarms};
-    \node[box, below=10mm of stat] (ml) {Isolation Forest alarms};
-    \node[okbox, right=24mm of $(stat)!0.5!(ml)$] (gate) {Within 2 hours?};
-    \node[okbox, right=12mm of gate] (score) {Incident + \code{ml\_score}};
-    \node[badbox, below=4mm of gate] (drop) {ML alarm discarded};
+    \node[box] (stat) at (0,0.35) {Statistical alarm};
+    \node[box] (ml) at (0,-0.75) {Model alarm};
+    \node[okbox] (gate) at (5.4,-0.2) {Model within 2 hours?};
+    \node[okbox] (score) at (10.3,0.35) {Incident with confidence score};
+    \node[badbox] (drop) at (10.3,-0.9) {Model alarm ignored};
     \draw[arrow] (stat) -- (gate);
     \draw[arrow] (ml) -- (gate);
     \draw[arrow] (gate) -- node[above, font=\tiny] {yes} (score);
@@ -258,185 +320,117 @@
 
 % ------------------------------------------------------------
 \section{Results}
-\begin{frame}{Results to present}
+\begin{frame}{What the system found}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Water network}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{On the simulated water network}
+        \small
         \begin{tabular}{@{}lr@{}}
           \toprule
-          Metric & Result \\
+          Result & Value \\
           \midrule
-          Real leaks detected & 3 / 3 \\
-          True pipe ranked \#1 & 3 / 3 \\
-          Burst delay & 15 min \\
-          Slow leak delay & 4 d 4 h \\
-          False alarms & 1 \\
-          Emergency deadlines & all met \\
+          Real leaks found & 3 / 3 \\
+          Real pipe ranked first & 3 / 3 \\
+          Burst detected in & 15 min \\
+          Slow leak detected in & about 4 days \\
+          False alarms & 1 (medium risk) \\
+          Emergency deadlines met & all \\
           \bottomrule
         \end{tabular}
       \end{block}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Detection and model}
-        \begin{itemize}
-          \item 20 sensors, 31 pipes, 20 nodes.
-          \item 112,612 readings.
-          \item 26 ML alarms, 0 ML-only incidents.
-          \item 45 / 45 tests.
-        \end{itemize}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{How to read these numbers}
+        \small
+        Every leak was found, and the correct pipe came first each time. A sudden
+        burst was detected in 15 minutes, while a slow leak needed about four days.
+        The single false alarm was pipe P26: it received a medium risk and led to a
+        cheap acoustic check, not to digging.
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{alertblock}{Honest ML result}
-    L2 (statistical only) and L3 (statistical + ML) detect the same 3 leaks and keep the
-    same 1 false alarm. The ML adds a multivariate confidence score, not recall.
+  \vspace{0.22cm}
+  \begin{alertblock}{What the machine-learning model added}
+    \small
+    It raised 26 alarms, all close to a statistical alarm, and created no incident
+    alone. With or without it, the detected leaks and the false alarm are the same.
+    On this data its value is a second opinion and a confidence score, not extra
+    detection. We report that honestly.
   \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Engineering}
-\begin{frame}{Engineering: safe and reproducible}
+\begin{frame}{Built to be trusted and reproduced}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Data and models}
-        \begin{itemize}
-          \item \textbf{DVC}: data versioning, reproducible evaluation stage.
-          \item \textbf{MLflow}: run, metrics, registered model.
-          \item \textbf{Model card}: limits and safe use.
-        \end{itemize}
-      \end{block}
-      \begin{block}{Guardrails}
-        \begin{itemize}
-          \item Dry run by default.
-          \item Named approval before dispatch.
-          \item Append-only JSONL audit log.
-        \end{itemize}
+      \begin{block}{Traceable decisions}
+        \small
+        Data Version Control (DVC) records which dataset produced which result.
+        MLflow records each training run and stores the model we use. Every approval
+        is written to an append-only audit file with the reviewer's name, so we can
+        replay why a visit was planned.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Delivery}
-        \begin{itemize}
-          \item Docker image with health check.
-          \item GitHub Actions CI.
-          \item 45 automated tests.
-          \item Ruff and mypy clean.
-          \item 6-page report + 2-page appendices.
-        \end{itemize}
+      \begin{exampleblock}{Easy to run and check}
+        \small
+        Docker packages the application with its dependencies, so it runs the same
+        way on another computer. The project has 45 automated tests, runs automatic
+        checks on GitHub, and includes a six-page report.
       \end{exampleblock}
-      \vspace{0.1cm}
-      \begin{block}{One-command spirit}
-        \code{dvc pull} $\rightarrow$ \code{pytest} $\rightarrow$ \code{streamlit run app/Home.py}
-      \end{block}
     \end{column}
   \end{columns}
-\end{frame}
 
-% ------------------------------------------------------------
-\section{Demo}
-\begin{frame}{Live demo: 12-minute route}
-  \begin{table}
+  \vspace{0.25cm}
+  \begin{block}{What this means for the jury}
     \small
-    \begin{tabularx}{\textwidth}{@{}p{0.13\textwidth} p{0.28\textwidth} X@{}}
-      \toprule
-      Time & Screen & What to show \\
-      \midrule
-      0:00 & Opening & Replay the data as if we were on 30 April. \\
-      1:00 & Home & Overview and replay slider. \\
-      2:00 & Incidents & I01: 15 min, sensors, top-3, critical risk. \\
-      4:00 & Plan & Emergency dispatch, Gantt, routes, approval form. \\
-      6:00 & Sensors & S05 frozen, A07 battery, maintenance jobs. \\
-      7:00 & Model & ML score, 26 alarms, L2 vs L3 comparison. \\
-      9:00 & CLI / audit & Dry run, approval, audit log line. \\
-      11:30 & Close & The agent proposes; the human approves. \\
-      \bottomrule
-    \end{tabularx}
-  \end{table}
+    The results can be reproduced and checked, not only demonstrated once. The
+    project is a complete chain: data, model, decision, approval and audit.
+  \end{block}
 \end{frame}
 
 % ------------------------------------------------------------
-\section{Limits and conclusion}
-\begin{frame}{Limits and next steps}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Honest limits}
-        \begin{itemize}
-          \item Simulated data, not field data.
-          \item Only one simulated water network.
-          \item ML is confirmation-only; no recall gain here.
-          \item Planner is greedy, not optimal.
-          \item Local DVC remote and local audit log.
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Next steps}
-        \begin{itemize}
-          \item Real data: BattLeDIM, Z24.
-          \item Drift detection and retraining.
-          \item EPANET hydraulic model.
-          \item OR-Tools routing.
-          \item Later: deep learning on acoustic signals.
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------
+\section{Conclusion}
 \begin{frame}{Conclusion}
   \begin{center}
-    \Large\bfseries\color{navy}
-    From raw IoT measurements to a safe, explainable and reproducible inspection plan.
+    \large\bfseries\color{navy}
+    From sensor readings to a clear, approved inspection plan.
   \end{center}
 
-  \vspace{0.3cm}
+  \vspace{0.25cm}
+  \begin{block}{What InfraSentinel shows}
+    \small
+    A water utility can turn the data it already collects into earlier and
+    better-targeted inspections. The statistical layer detects, the machine-learning
+    layer confirms, the planner organises the work, and a human keeps control. Every
+    important decision is explained and recorded.
+  \end{block}
+
+  \vspace{0.25cm}
   \begin{columns}[T]
     \begin{column}{0.31\textwidth}
-      \begin{block}{Detect}
-        Statistical baseline + Isolation Forest confirmation.
+      \begin{exampleblock}{Detect early}
+        \small Two consecutive readings catch bursts; the quiet night window catches slow leaks.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Decide clearly}
+        \small Rank the pipes, assess the impact, and plan the right visit.
       \end{block}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \begin{block}{Decide}
-        Localise, score risk, plan teams and routes.
-      \end{block}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Control}
-        Human approval, audit log, DVC, MLflow, tests.
+      \begin{block}{Keep control}
+        \small A named person approves, and an audit trail records the choice.
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{0.4cm}
+  \vspace{0.35cm}
   \begin{center}
     \large Thank you --- questions?
   \end{center}
-\end{frame}
-
-% ------------------------------------------------------------
-\appendix
-\begin{frame}{Backup: four likely questions}
-  \begin{description}
-    \item[Why not deep learning?] No labelled failure history; need explainable decisions.
-    \item[Why no ML recall gain?] Leaks are already visible in univariate statistics; ML adds multivariate confidence.
-    \item[Why human approval?] Field action has safety and legal consequences; the agent proposes, a named human approves.
-    \item[Biggest limitation?] Simulated data and a greedy planner; no field validation yet.
-  \end{description}
-\end{frame}
-
-\begin{frame}[fragile]{Backup: useful commands}
-  \begin{lstlisting}
-dvc pull
-python -m pytest
-streamlit run app/Home.py
-python -m infrasentinel --approve --reviewer "Your Name"
-python scripts/train_ml.py
-mlflow ui --backend-store-uri file:./mlruns
-dvc repro
-  \end{lstlisting}
 \end{frame}
 
 \end{document}

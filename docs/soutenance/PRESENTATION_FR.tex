@@ -9,7 +9,6 @@
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{listings}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
 
@@ -39,12 +38,10 @@
 \setbeamertemplate{blocks}[rounded][shadow=false]
 \setbeamertemplate{itemize items}[circle]
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setlength{\parskip}{2pt}
-
-\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parskip}{3pt}
 
 \title[InfraSentinel]{InfraSentinel}
-\subtitle{Un agent IoT qui transforme les données capteurs en plan d'inspection}
+\subtitle{Un agent de surveillance qui transforme les mesures du réseau d'eau en un plan d'inspection expliqué et approuvé}
 \author[G1]{Abdessalam OUAZRI \and Mouad BERRAMI}
 \institute[Projet \#39]{Projet \#39 -- Groupe G1\\Module \og Développement et déploiement d'applications intelligentes \fg{}}
 \date{15 décembre 2026}
@@ -57,199 +54,269 @@
   \vspace{-0.25cm}
   \begin{center}
     \footnotesize\color{navy}
-    Réseau d'eau \quad$\cdot$\quad Détection \quad$\cdot$\quad Localisation \quad$\cdot$\quad Risque \quad$\cdot$\quad Planification \quad$\cdot$\quad Audit
+    Réseau d'eau \quad$\cdot$\quad Détecter \quad$\cdot$\quad Localiser \quad$\cdot$\quad Évaluer le risque \quad$\cdot$\quad Planifier \quad$\cdot$\quad Approuver et tracer
   \end{center}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Problème}
-\begin{frame}{Le problème : inspecter à calendrier fixe}
+\begin{frame}{Pourquoi mieux inspecter le réseau d'eau}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Aujourd'hui}
-        \begin{itemize}\small
-          \item Inspecter chaque conduite et chaque pile selon un calendrier.
-          \item Les fuites sont découvertes quand l'eau atteint la rue.
-          \item Les fissures sont vues à l'inspection visuelle suivante.
-          \item Les équipes passent où il n'y a rien d'anormal.
-        \end{itemize}
+      \begin{block}{La méthode habituelle}
+        \small
+        Les services des eaux inspectent souvent les conduites selon un calendrier fixe.
+        Une fuite est souvent découverte seulement quand l'eau atteint la rue. À ce
+        moment-là, la réparation coûte cher, la circulation peut être perturbée et les
+        abonnés peuvent manquer d'eau.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Avec InfraSentinel}
-        \begin{itemize}\small
-          \item Utiliser les capteurs pour décider où inspecter.
-          \item Détecter une rupture en 15 minutes.
-          \item Suivre une fuite lente sur plusieurs jours.
-          \item Classer, expliquer et auditer chaque décision.
-        \end{itemize}
+      \begin{exampleblock}{Notre approche}
+        \small
+        InfraSentinel lit les mesures envoyées par les capteurs placés sur le réseau.
+        Il repère tôt un comportement anormal, désigne la conduite la plus probable,
+        estime l'impact et prépare un plan d'inspection pour les équipes.
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.12cm}
-  \begin{alertblock}{La question}
+  \vspace{0.18cm}
+  \begin{alertblock}{La question derrière le projet}
     \small
-    À partir de mesures LoRaWAN toutes les 15 minutes, comment un agent peut-il
-    \textbf{détecter}, \textbf{localiser}, \textbf{évaluer le risque} et \textbf{planifier une inspection}
-    tôt --- sans tout vérifier ?
+    Avec les données qu'un réseau d'eau collecte déjà, peut-on décider
+    \textbf{où envoyer une équipe en premier}, au lieu de vérifier chaque conduite
+    selon un calendrier ?
   \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Ce que l'agent répond}
+\begin{frame}{Ce que fait l'agent, en quatre questions simples}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{block}{1. Y a-t-il un problème ?}
-        Score z statistique + confirmation Isolation Forest.
+        \small
+        L'agent compare chaque mesure à ce qui est normal pour ce capteur, ce jour
+        et cette heure.
       \end{block}
-      \begin{block}{2. Où est-il ?}
-        Empreintes sur le graphe + indice acoustique $\rightarrow$ top 3 conduites.
+      \begin{block}{2. Où est le problème ?}
+        \small
+        Il compare les variations observées sur plusieurs capteurs aux schémas
+        attendus pour chaque conduite, puis classe les trois conduites les plus probables.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{3. Quel est le danger ?}
-        Vraisemblance $\times$ conséquence + exposition SIG.
+      \begin{block}{3. Est-ce grave ?}
+        \small
+        Il combine l'ampleur du problème avec le nombre de personnes et d'équipements
+        qui seraient touchés.
       \end{block}
-      \begin{block}{4. Qui y va, et quand ?}
-        Échéances + ordonnancement EDF + tournées Dijkstra.
+      \begin{block}{4. Que faut-il faire ?}
+        \small
+        Il propose une visite urgente ou hebdomadaire, prépare une tournée et demande
+        à une personne nommée d'approuver l'intervention.
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{exampleblock}{Et avant toute action terrain}
-    L'agent propose ; un humain nommé approuve ; la décision est écrite dans un journal d'audit.
+  \vspace{0.18cm}
+  \begin{exampleblock}{En une phrase}
+    \small
+    L'agent fait l'analyse ; un humain garde la décision et la responsabilité.
   \end{exampleblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Architecture}
-\begin{frame}{Architecture globale}
+\begin{frame}{Comment les étapes s'enchaînent}
   \centering
   \resizebox{0.96\textwidth}{!}{%
   \begin{tikzpicture}[
-    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=26mm,
+    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=25mm,
                 minimum height=9mm, align=center, font=\scriptsize\bfseries},
-    amberbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=26mm,
-                     minimum height=9mm, align=center, font=\scriptsize\bfseries},
     arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy}
   ]
     \node[box] (collect) at (0,0) {Collecter};
-    \node[box] (clean) at (3.3,0) {Nettoyer};
-    \node[box] (detect) at (6.6,0) {Détecter};
-    \node[box] (localise) at (9.9,0) {Localiser};
-    \node[box] (risk) at (9.9,-1.7) {Évaluer le risque};
-    \node[box] (plan) at (6.6,-1.7) {Planifier};
-    \node[box] (approve) at (3.3,-1.7) {Approuver};
+    \node[box] (clean) at (3.2,0) {Nettoyer};
+    \node[box] (detect) at (6.4,0) {Détecter};
+    \node[box] (locate) at (9.6,0) {Localiser};
+    \node[box] (risk) at (9.6,-1.7) {Évaluer le risque};
+    \node[box] (plan) at (6.4,-1.7) {Planifier};
+    \node[box] (approve) at (3.2,-1.7) {Approuver};
     \node[box] (audit) at (0,-1.7) {Auditer};
-    \node[amberbox] (dashboard) at (0,-3.4) {Tableau de bord};
 
     \draw[arrow] (collect) -- (clean);
     \draw[arrow] (clean) -- (detect);
-    \draw[arrow] (detect) -- (localise);
-    \draw[arrow] (localise) -- (risk);
+    \draw[arrow] (detect) -- (locate);
+    \draw[arrow] (locate) -- (risk);
     \draw[arrow] (risk) -- (plan);
     \draw[arrow] (plan) -- (approve);
     \draw[arrow] (approve) -- (audit);
-    \draw[arrow] (audit) -- (dashboard);
   \end{tikzpicture}%
   }
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      Les nouvelles mesures entrent dans le même enchaînement à chaque fois. Le
+      nettoyage supprime les doublons, les valeurs impossibles, les périodes manquantes
+      et les capteurs bloqués sur une même valeur. La détection cherche ensuite un
+      comportement anormal.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      La suite localise la conduite, évalue le risque, planifie la visite, enregistre
+      l'approbation humaine et écrit la décision dans un journal d'audit. Le tableau
+      de bord affiche seulement le résultat.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Détecter et localiser}
+\begin{frame}{Comment détecter une fuite}
+  \small
+  Pour chaque capteur, nous apprenons la valeur habituelle pour chaque type de jour
+  (semaine ou week-end) et chaque créneau de 15 minutes. Quand une nouvelle mesure
+  arrive, nous la comparons à cette valeur habituelle et divisons l'écart par la
+  variation normale. Un score proche de zéro est normal ; un score élevé signifie que
+  la mesure est très loin de ce que nous attendons.
   \vspace{0.15cm}
-  \begin{itemize}\small
-    \item Réseau d'eau : 20 capteurs, 31 conduites, 20 noeuds et 112 612 mesures.
-    \item Patrons \textbf{Facade}, \textbf{Strategy}, \textbf{Repository}, \textbf{Config} et \textbf{Audit}.
-  \end{itemize}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Veille rapide : les ruptures soudaines}
+        \small
+        Une rupture fait baisser la pression ou augmenter le débit très vite. Pour
+        éviter de réagir à une seule mesure bruitée, l'agent attend \textbf{deux mesures
+        anormales consécutives} avant de déclencher une alarme.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Veille de nuit : les fuites lentes}
+        \small
+        Une fuite lente peut être masquée par la consommation de la journée. L'agent
+        compare donc aussi la moyenne journalière entre \textbf{2 h et 4 h du matin},
+        quand le réseau est calme et que la fuite se voit mieux.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.15cm}
+  \begin{alertblock}{Un incident, pas des dizaines d'alertes}
+    \small
+    Les alarmes proches sont regroupées en un seul incident, pour que l'équipe reçoive
+    un cas clair à examiner au lieu de nombreux messages séparés.
+  \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
-\section{Réseau d'eau}
-\begin{frame}{Réseau d'eau : détecter et localiser}
+\begin{frame}{Comment trouver la bonne conduite}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Détection}
-        \begin{itemize}
-          \item Valeur normale pour le même jour (semaine/week-end) et le même créneau de 15 min.
-          \item $z = \dfrac{x - \text{valeur normale}}{\text{écart normal}}$.
-          \item \textbf{Rapide :} 2 mesures consécutives au-dessus du seuil.
-          \item \textbf{Nuit :} moyenne journalière sur 02:00--04:00.
-          \item Fusionner les alarmes proches en incidents (fenêtre 24 h).
-        \end{itemize}
+      \begin{block}{Chaque conduite a une signature}
+        \small
+        Quand une fuite apparaît, les capteurs autour ne réagissent pas tous de la même
+        façon. Une conduite peut donc être décrite par le schéma des variations de
+        pression qu'elle devrait produire sur ses voisines : sa signature.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Localisation}
-        \begin{itemize}
-          \item Chaque conduite a une empreinte de pression attendue.
-          \item Comparer attendu et observé par corrélation.
-          \item Ajouter l'indice acoustique.
-          \item Top 3 conduites avec un score softmax.
-          \item Alarme incertaine $\rightarrow$ lever acoustique peu coûteux, pas de terrassement.
-        \end{itemize}
-      \end{block}
+      \begin{exampleblock}{Comparer les schémas}
+        \small
+        Quand un incident est détecté, l'agent compare les variations réellement
+        observées à la signature attendue de chaque conduite. Les meilleures
+        correspondances remontent en tête. Les capteurs acoustiques proches ajoutent
+        un indice : ils peuvent entendre le bruit de l'eau qui s'échappe.
+      \end{exampleblock}
     \end{column}
   \end{columns}
+
+  \vspace{0.25cm}
+  \begin{block}{Le résultat montré à l'équipe}
+    \small
+    L'agent affiche les \textbf{trois conduites les plus probables}. Si les indices
+    sont faibles, il recommande une vérification acoustique peu coûteuse avant
+    d'ouvrir la route. C'est plus sûr que d'envoyer une équipe creuser au mauvais endroit.
+  \end{block}
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Réseau d'eau : risque et planification}
+\begin{frame}{Est-ce grave, et qui doit y aller ?}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Risque}
-        \[
-          \text{Risque} = 100 \times \text{vraisemblance} \times \text{conséquence}
-        \]
-        \begin{itemize}
-          \item Conséquence = importance de l'ouvrage + exposition SIG.
-          \item Couches SIG : hôpital, écoles, axe principal.
-          \item Niveaux : critique, élevé, moyen, faible.
-        \end{itemize}
+      \begin{block}{Évaluer le risque}
+        \small
+        L'agent multiplie deux idées : la probabilité que le problème s'aggrave et ce
+        qui se passerait si c'était le cas. Une fuite près d'un hôpital, d'une école
+        ou d'une route principale a plus d'impact qu'une fuite dans une zone vide. Le
+        résultat est un niveau simple : faible, moyen, élevé ou critique.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Planification}
-        \begin{itemize}
-          \item Critique/élevé $\rightarrow$ intervention d'urgence.
-          \item Autres tâches $\rightarrow$ planning hebdomadaire.
-          \item EDF respecte échéances et heures ouvrées.
-          \item Tournées Dijkstra sur le graphe.
-          \item 2 équipes, 15 tâches planifiées ; toutes les échéances respectées.
-        \end{itemize}
-      \end{block}
+      \begin{exampleblock}{Planifier le travail}
+        \small
+        Les incidents critiques et élevés deviennent des interventions urgentes. Les
+        autres tâches sont placées dans le planning de la semaine. Le planificateur
+        respecte l'échéance de chaque tâche, les heures de travail des équipes et le
+        temps de trajet entre les sites. Il utilise la carte des conduites pour trouver
+        des tournées courtes.
+      \end{exampleblock}
     \end{column}
   \end{columns}
+
+  \vspace{0.25cm}
+  \begin{alertblock}{Une personne approuve toujours}
+    \small
+    L'agent n'envoie jamais une équipe tout seul. Une personne nommée examine la
+    proposition et l'approuve. L'approbation est écrite dans un journal d'audit, pour
+    pouvoir expliquer la décision plus tard.
+  \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Apprentissage automatique}
-\begin{frame}{Apprentissage automatique : une couche de confirmation}
-  \begin{itemize}
-    \item \textbf{Isolation Forest}, 62 variables, 200 arbres, contamination 0,5 \%.
-    \item Entraîné uniquement sur la période normale : \textbf{avant le 11 mars 2026}.
-    \item Sortie normalisée en score de type z ; seuil d'alarme 4,0.
-    \item \textbf{Règle clé :} les alarmes ML sont gardées seulement à moins de 2 h d'une alarme statistique.
-    \item Les incidents sont construits à partir des alarmes statistiques uniquement.
-  \end{itemize}
+\begin{frame}{L'apprentissage automatique comme second avis}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Un modèle qui apprend à quoi ressemble la normale}
+        \small
+        Le premier détecteur est statistique et très transparent. Nous avons ajouté un
+        modèle \textbf{Isolation Forest} comme second avis. Imaginez que les mesures
+        normales forment un nuage de points : le modèle apprend la forme de ce nuage
+        et signale les mesures faciles à séparer de lui. Il regarde 62 mesures à la fois.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Gardé sous contrôle strict}
+        \small
+        Le modèle est entraîné uniquement sur des données normales d'avant le
+        11 mars 2026 ; il n'a donc pas besoin d'exemples de fuites réelles. Son alarme
+        compte seulement si une alarme statistique a eu lieu dans les deux heures. Il
+        ne peut jamais créer un incident seul. Cela garde le système sûr et facile à
+        expliquer.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 
-  \vspace{0.15cm}
+  \vspace{0.12cm}
   \centering
-  \resizebox{0.90\textwidth}{!}{%
+  \resizebox{0.86\textwidth}{!}{%
   \begin{tikzpicture}[
-    node distance=7mm and 11mm,
-    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=31mm,
+    box/.style={draw=navy, fill=softblue, rounded corners=1.8mm, minimum width=37mm,
                 minimum height=10mm, align=center, font=\scriptsize\bfseries},
-    okbox/.style={draw=teal, fill=softgreen, rounded corners=1.8mm, minimum width=31mm,
+    okbox/.style={draw=teal, fill=softgreen, rounded corners=1.8mm, minimum width=37mm,
                   minimum height=10mm, align=center, font=\scriptsize\bfseries},
-    badbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=31mm,
+    badbox/.style={draw=amber, fill=softred, rounded corners=1.8mm, minimum width=37mm,
                    minimum height=10mm, align=center, font=\scriptsize\bfseries},
     arrow/.style={-{Latex[length=2.2mm]}, thick, draw=navy},
     dasharrow/.style={-{Latex[length=2.0mm]}, thick, dashed, draw=amber}
   ]
-    \node[box] (stat) {Alarmes statistiques};
-    \node[box, below=10mm of stat] (ml) {Alarmes Isolation Forest};
-    \node[okbox, right=24mm of $(stat)!0.5!(ml)$] (gate) {À moins de 2 h ?};
-    \node[okbox, right=12mm of gate] (score) {Incident + \code{ml\_score}};
-    \node[badbox, below=4mm of gate] (drop) {Alarme ML écartée};
+    \node[box] (stat) at (0,0.35) {Alarme statistique};
+    \node[box] (ml) at (0,-0.75) {Alarme du modèle};
+    \node[okbox] (gate) at (5.6,-0.2) {Modèle dans les 2 h ?};
+    \node[okbox] (score) at (10.8,0.35) {Incident avec score de confiance};
+    \node[badbox] (drop) at (10.8,-0.9) {Alarme du modèle ignorée};
     \draw[arrow] (stat) -- (gate);
     \draw[arrow] (ml) -- (gate);
     \draw[arrow] (gate) -- node[above, font=\tiny] {oui} (score);
@@ -260,185 +327,119 @@
 
 % ------------------------------------------------------------
 \section{Résultats}
-\begin{frame}{Résultats à présenter}
+\begin{frame}{Ce que le système a trouvé}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Réseau d'eau}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Sur le réseau d'eau simulé}
+        \small
         \begin{tabular}{@{}lr@{}}
           \toprule
-          Métrique & Résultat \\
+          Résultat & Valeur \\
           \midrule
-          Fuites réelles détectées & 3 / 3 \\
-          Vraie conduite classée n°1 & 3 / 3 \\
-          Délai rupture & 15 min \\
-          Délai fuite lente & 4 j 4 h \\
-          Fausses alarmes & 1 \\
+          Fuites réelles trouvées & 3 / 3 \\
+          Vraie conduite classée 1\iere & 3 / 3 \\
+          Rupture détectée en & 15 min \\
+          Fuite lente détectée en & environ 4 jours \\
+          Fausses alarmes & 1 (risque moyen) \\
           Échéances d'urgence & toutes tenues \\
           \bottomrule
         \end{tabular}
       \end{block}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Détection et modèle}
-        \begin{itemize}
-          \item 20 capteurs, 31 conduites, 20 noeuds.
-          \item 112 612 mesures.
-          \item 26 alarmes ML, 0 incident ML seul.
-          \item 45 / 45 tests.
-        \end{itemize}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Comment lire ces chiffres}
+        \small
+        Chaque fuite a été trouvée, et la bonne conduite est arrivée première à chaque
+        fois. Une rupture soudaine a été détectée en 15 minutes, tandis qu'une fuite
+        lente a demandé environ quatre jours. La seule fausse alarme concernait la
+        conduite P26 : elle a reçu un risque moyen et a mené à une vérification
+        acoustique peu coûteuse, pas à des travaux de terrassement.
       \end{exampleblock}
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
-  \begin{alertblock}{Résultat honnête sur le ML}
-    L2 (statistique seule) et L3 (statistique + ML) détectent les mêmes 3 fuites et gardent
-    la même fausse alarme. Le ML ajoute un score de confiance multivarié, pas du rappel.
+  \vspace{0.22cm}
+  \begin{alertblock}{Ce que le modèle d'apprentissage automatique a apporté}
+    \small
+    Il a déclenché 26 alarmes, toutes proches d'une alarme statistique, et n'a créé
+    aucun incident seul. Avec ou sans lui, les fuites détectées et la fausse alarme
+    sont les mêmes. Sur ces données, sa valeur est un second avis et un score de
+    confiance, pas une détection supplémentaire. Nous le disons honnêtement.
   \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
 \section{Ingénierie}
-\begin{frame}{Ingénierie : sûr et reproductible}
+\begin{frame}{Conçu pour être fiable et reproductible}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Données et modèles}
-        \begin{itemize}
-          \item \textbf{DVC} : versionnement des données, étape d'évaluation reproductible.
-          \item \textbf{MLflow} : run, métriques, modèle enregistré.
-          \item \textbf{Fiche modèle} : limites et usage sûr.
-        \end{itemize}
-      \end{block}
-      \begin{block}{Garde-fous}
-        \begin{itemize}
-          \item Exécution à blanc par défaut.
-          \item Approbation nominative avant intervention.
-          \item Journal d'audit JSONL en ajout seul.
-        \end{itemize}
+      \begin{block}{Des décisions traçables}
+        \small
+        La gestion de versions des données (DVC, \emph{Data Version Control}) enregistre
+        quel jeu de données a produit quel résultat. MLflow enregistre chaque
+        entraînement et conserve le modèle utilisé. Chaque approbation est écrite dans
+        un journal d'audit en ajout seul, avec le nom du relecteur, pour pouvoir
+        expliquer pourquoi une visite a été prévue.
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Livraison}
-        \begin{itemize}
-          \item Image Docker avec health check.
-          \item CI GitHub Actions.
-          \item 45 tests automatisés.
-          \item Ruff et mypy propres.
-          \item Rapport 6 pages + annexes 2 pages.
-        \end{itemize}
+      \begin{exampleblock}{Facile à lancer et à vérifier}
+        \small
+        Docker emballe l'application avec ses dépendances, pour qu'elle tourne de la
+        même façon sur un autre ordinateur. Le projet contient 45 tests automatisés,
+        lance des vérifications automatiques sur GitHub et inclut un rapport de six pages.
       \end{exampleblock}
-      \vspace{0.1cm}
-      \begin{block}{Esprit une commande}
-        \code{dvc pull} $\rightarrow$ \code{pytest} $\rightarrow$ \code{streamlit run app/Home.py}
-      \end{block}
     \end{column}
   \end{columns}
-\end{frame}
 
-% ------------------------------------------------------------
-\section{Démo}
-\begin{frame}{Démo live : parcours en 12 minutes}
-  \begin{table}
+  \vspace{0.25cm}
+  \begin{block}{Ce que cela signifie pour le jury}
     \small
-    \begin{tabularx}{\textwidth}{@{}p{0.11\textwidth} p{0.24\textwidth} X@{}}
-      \toprule
-      Temps & Écran & À montrer \\
-      \midrule
-      0:00 & Ouverture & Rejouer les données comme si nous étions le 30 avril. \\
-      1:00 & Accueil & Vue d'ensemble et curseur de rejeu. \\
-      2:00 & Incidents & I01 : 15 min, capteurs, top 3, risque critique. \\
-      4:00 & Plan & Intervention urgente, Gantt, tournées, formulaire d'approbation. \\
-      6:00 & Capteurs & S05 gelé, batterie A07, tâches de maintenance. \\
-      7:00 & Modèle & Score ML, 26 alarmes, comparaison L2 vs L3. \\
-      9:00 & CLI / audit & Exécution à blanc, approbation, ligne du journal d'audit. \\
-      11:30 & Clôture & L'agent propose ; l'humain approuve. \\
-      \bottomrule
-    \end{tabularx}
-  \end{table}
+    Les résultats peuvent être reproduits et vérifiés, pas seulement montrés une fois.
+    Le projet forme une chaîne complète : données, modèle, décision, approbation et audit.
+  \end{block}
 \end{frame}
 
 % ------------------------------------------------------------
-\section{Limites et conclusion}
-\begin{frame}{Limites et perspective}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Limites honnêtes}
-        \begin{itemize}
-          \item Données simulées, pas de données terrain.
-          \item Un seul scénario de réseau simulé.
-          \item Le ML confirme seulement ; pas de gain de rappel ici.
-          \item Planificateur glouton, pas optimal.
-          \item Remote DVC local et journal d'audit local.
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Étapes suivantes}
-        \begin{itemize}
-          \item Données réelles : BattLeDIM, Z24.
-          \item Détection de dérive et réentraînement.
-          \item Modèle hydraulique EPANET.
-          \item Tournées OR-Tools.
-          \item Plus tard : deep learning sur signaux acoustiques.
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------
+\section{Conclusion}
 \begin{frame}{Conclusion}
   \begin{center}
-    \Large\bfseries\color{navy}
-    Des mesures IoT brutes à un plan d'inspection sûr, explicable et reproductible.
+    \large\bfseries\color{navy}
+    Des mesures des capteurs à un plan d'inspection clair et approuvé.
   \end{center}
 
-  \vspace{0.3cm}
+  \vspace{0.1cm}
+  \begin{block}{Ce que montre InfraSentinel}
+    \small
+    Un service des eaux peut transformer les données qu'il collecte déjà en inspections
+    plus précoces et mieux ciblées. La couche statistique détecte, la couche
+    d'apprentissage automatique confirme, le planificateur organise le travail et un
+    humain garde le contrôle. Chaque décision importante est expliquée et enregistrée.
+  \end{block}
+
+  \vspace{0.12cm}
   \begin{columns}[T]
     \begin{column}{0.31\textwidth}
-      \begin{block}{Détecter}
-        Base statistique + confirmation Isolation Forest.
+      \begin{exampleblock}{Détecter tôt}
+        \small Deux mesures consécutives attrapent les ruptures ; la fenêtre calme de la nuit attrape les fuites lentes.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Décider clairement}
+        \small Classer les conduites, évaluer l'impact et planifier la bonne visite.
       \end{block}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \begin{block}{Décider}
-        Localiser, évaluer le risque, planifier équipes et tournées.
-      \end{block}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \begin{block}{Contrôler}
-        Approbation humaine, audit, DVC, MLflow, tests.
+      \begin{block}{Garder le contrôle}
+        \small Une personne nommée approuve, et un journal d'audit enregistre le choix.
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{0.4cm}
+  \vspace{0.15cm}
   \begin{center}
     \large Merci --- questions ?
   \end{center}
-\end{frame}
-
-% ------------------------------------------------------------
-\appendix
-\begin{frame}{Réserve : quatre questions probables}
-  \begin{description}
-    \item[Pourquoi pas du deep learning ?] Pas d'historique de pannes étiqueté ; besoin de décisions explicables.
-    \item[Pourquoi pas de gain de rappel ML ?] Les fuites sont déjà visibles dans les statistiques univariées ; le ML ajoute une confiance multivariée.
-    \item[Pourquoi une approbation humaine ?] Une intervention terrain a des conséquences de sécurité et juridiques ; l'agent propose, un humain nommé approuve.
-    \item[Plus grande limite ?] Données simulées et planificateur glouton ; pas encore de validation terrain.
-  \end{description}
-\end{frame}
-
-\begin{frame}[fragile]{Réserve : commandes utiles}
-  \begin{lstlisting}
-dvc pull
-python -m pytest
-streamlit run app/Home.py
-python -m infrasentinel --approve --reviewer "Votre Nom"
-python scripts/train_ml.py
-mlflow ui --backend-store-uri file:./mlruns
-dvc repro
-  \end{lstlisting}
 \end{frame}
 
 \end{document}
